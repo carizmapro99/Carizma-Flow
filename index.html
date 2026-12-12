@@ -32,6 +32,8 @@
   --comp:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));--full:rgba(250,250,252,.95);--nav:rgba(255,255,255,.6);--navAct:rgba(0,0,0,.065);
   --field:rgba(255,255,255,.7);--ov:rgba(0,0,0,.25);--sheet:rgba(248,248,252,.82);--backf:blur(1.2px) opacity(.55);
 }
+/* iOS can over-report the bottom inset in home-screen mode; the home bar never needs more than 34px */
+:root{--sb:min(env(safe-area-inset-bottom),34px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg0);color:var(--txt);font-family:FlowFa,-apple-system,BlinkMacSystemFont,FlowLat,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
@@ -89,7 +91,7 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 @keyframes sp{to{transform:rotate(360deg)}}
 /* ---------- layout ---------- */
 #app{position:absolute;inset:0;z-index:2}
-.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 20px calc(env(safe-area-inset-bottom) + 120px);display:none}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 20px calc(var(--sb) + 120px);display:none}
 .view.show{display:block}
 .view.sub{z-index:4;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px;gap:10px}
@@ -99,18 +101,18 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 .row{display:flex;gap:10px}
 .center{text-align:center}
 /* tab bar */
-.nav{position:fixed;left:18px;right:94px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:64px;padding:5px;border-radius:32px;background:var(--nav);display:flex;z-index:20}
+.nav{position:fixed;left:18px;right:94px;bottom:calc(var(--sb) + 14px);height:64px;padding:5px;border-radius:32px;background:var(--nav);display:flex;z-index:20}
 .nav button{flex:1;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);position:relative}
 .nav button.act{background:var(--navAct);color:var(--txt);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1px 1px var(--rim2)}
 .nav .bd{position:absolute;top:7px;left:calc(50% - 16px);min-width:8px;height:8px;border-radius:4px;background:#FF6FAE}
-.navs{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:64px;height:64px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:20;color:var(--txt)}
+.navs{position:fixed;right:18px;bottom:calc(var(--sb) + 14px);width:64px;height:64px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:20;color:var(--txt)}
 .fade{position:fixed;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,var(--bg0));opacity:.85;z-index:15;pointer-events:none}
 body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 /* composer */
 .comp{border-radius:30px;background:var(--comp);padding:16px 16px 12px}
 .comp textarea{width:100%;min-height:170px;max-height:42vh;border:0;outline:0;background:transparent;resize:none;font-size:17.5px;line-height:1.95;padding-left:40px;display:block}
 .expand{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);z-index:3}
-.comp.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;display:flex;flex-direction:column;padding-top:60px;background:var(--full);margin:0!important}
+.comp.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:10px;right:10px;bottom:calc(var(--sb) + 10px);z-index:30;display:flex;flex-direction:column;padding-top:60px;background:var(--full);margin:0!important}
 body.full .nav,body.full .navs,body.full .fade{display:none!important}
 .comp.full textarea{flex:1;max-height:none;padding-left:0}
 .comp .fchips{display:none;position:absolute;top:14px;right:16px;gap:6px}
@@ -126,7 +128,7 @@ body.full .nav,body.full .navs,body.full .fade{display:none!important}
 /* sheets */
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--ov);z-index:50;display:flex;align-items:flex-end;animation:fi .2s}
 .sheet{width:100%;max-height:92%;overflow-y:auto;border-radius:34px 34px 0 0;background:var(--sheet);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--rim2),0 -10px 40px rgba(0,0,0,.25);padding:8px 20px calc(env(safe-area-inset-bottom) + 20px);animation:su .28s cubic-bezier(.2,.9,.3,1)}
+  box-shadow:inset 0 1px 0 var(--rim2),0 -10px 40px rgba(0,0,0,.25);padding:8px 20px calc(var(--sb) + 20px);animation:su .28s cubic-bezier(.2,.9,.3,1)}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--dim);opacity:.6;margin:0 auto 12px}
 @keyframes fi{from{opacity:0}}@keyframes su{from{transform:translateY(40%)}}
 .field{width:100%;min-height:52px;border-radius:16px;background:var(--field);border:0;outline:0;padding:12px 16px;font-size:16px;box-shadow:inset 0 0 0 .5px var(--sep)}
@@ -151,10 +153,10 @@ textarea.field{resize:vertical;line-height:1.8}
 /* iOS home-screen: size from the top with the real screen height */
 html.sa,html.sa body{height:var(--H)}
 html.sa body{bottom:auto}
-html.sa .nav,html.sa .navs{bottom:auto;top:calc(var(--H) - env(safe-area-inset-bottom) - 78px)}
+html.sa .nav,html.sa .navs{bottom:auto;top:calc(var(--H) - var(--sb) - 78px)}
 html.sa .fade{bottom:auto;top:calc(var(--H) - 130px)}
 html.sa .ov{bottom:auto;height:var(--H)}
-html.sa .comp.full{bottom:auto;height:calc(var(--H) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+html.sa .comp.full{bottom:auto;height:calc(var(--H) - env(safe-area-inset-top) - var(--sb) - 16px)}
 </style>
 </head>
 <body>
@@ -467,13 +469,23 @@ AFTER.connect = () => {
     $('#cGo').innerHTML = '<span class="spin"></span>';
     await ping();
     if (online){ LS.set('skip', false); stack = []; render(); toast('✓ وصل شد'); }
-    else { $('#cGo').innerHTML = 'اتصال ' + I('chevl',20,'currentColor',2.4); toast('وصل نشد؛ آدرس، وای‌فای و گواهی را بررسی کن', true); }
+    else { $('#cGo').innerHTML = 'اتصال ' + I('chevl',20,'currentColor',2.4); toast('وصل نشد', true); vpnHelp(); }
   };
 };
 function tileCard(p, ic, title, sub, {w = 200, h = 250, inner = 160, os = 92, lock = false, style = '', cls = '', content = null, attr = ''} = {}){
   return `<div class="panel card tile ${cls}" ${attr} style="width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;${style}">
     <div class="inner" style="height:${inner}px">${lock ? `<div style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:11px;background:var(--btn);display:flex;align-items:center;justify-content:center;z-index:2">${I('lock',15)}</div>` : ''}${content ?? orb(p, os, ic)}</div>
     <div style="margin-top:${Math.max(6,(h-inner-20)/2-20)}px"><div class="nm">${title}</div><div class="cap" style="margin-top:3px">${sub}</div></div></div>`;
+}
+
+function vpnHelp(){
+  sheet(`<div class="tt center" style="margin-bottom:6px">وصل نشد</div>
+    <div class="panel" style="padding:4px 16px">
+      <div class="lrow"><div><b>VPN گوشی:</b> در برنامه‌ی VPN گزینه‌ی <b class="ltr">Bypass LAN</b> (یا «دور زدن شبکه‌ی محلی» / <span class="ltr">Exclude local networks</span>) را روشن کن. بدون آن، VPN راه گوشی به کامپیوتر را می‌بندد.</div></div>
+      <div class="lrow"><div><b>VPN کامپیوتر:</b> اگر در حالت <span class="ltr">TUN</span> است، <span class="ltr">Bypass LAN</span> را آن‌جا هم روشن کن؛ و آدرسی را بزن که پنجره‌ی برنامه نشان می‌دهد (اگر چند آدرس نوشته، بقیه را هم امتحان کن).</div></div>
+      <div class="lrow"><div><b>وای‌فای:</b> گوشی و کامپیوتر به یک مودم وصل باشند.</div></div>
+      <div class="lrow"><div><b>گواهی:</b> مرحله‌ی «اعتماد کامل» در تنظیمات آیفون انجام شده باشد.</div></div>
+    </div>`);
 }
 
 // ---------- type
@@ -834,7 +846,8 @@ function uploadsHTML(){
   const done = uploads.filter(u => u.state === 'done').length;
   const total = uploads.reduce((a, u) => a + u.size, 0), sent = uploads.reduce((a, u) => a + u.size * (u.state === 'done' ? 1 : u.p), 0);
   return `<div class="panel" style="margin-top:14px;padding:12px 16px 4px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="h2" style="font-size:15.5px">${done === uploads.length ? 'ارسال شد' : 'در حال ارسال'}</span><span class="cap">${fa(done)} از ${fa(uploads.length)} · ${fa(Math.round(sent / total * 100))}٪</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="h2" style="font-size:15.5px">${done === uploads.length ? 'ارسال شد' : 'در حال ارسال'}</span><span class="cap" style="flex:1">${fa(done)} از ${fa(uploads.length)} · ${fa(Math.round(sent / total * 100))}٪</span>
+      ${uploads.some(u => u.state === 'done' || u.state === 'err') ? `<button class="chip lg" id="upClear" style="height:30px;font-size:12px;padding:0 12px">${I('trash',13)} پاک کردن</button>` : ''}</div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${sent / total * 100}%"></i></div>
     ${uploads.slice(0, 8).map(u => { const [ic, p] = fileKind(u.name); return `<div class="lrow" style="padding:10px 0">${orb(p,38,ic,'12px')}<div style="flex:1;min-width:0"><div class="ltr" style="font-size:14px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</div><div class="cap">${fmtSize(u.size)} · ${u.state === 'done' ? 'رسید' : u.state === 'err' ? 'ناموفق' : u.state === 'wait' ? 'در صف' : fa(Math.round(u.p * 100)) + '٪'}</div></div>${
       u.state === 'done' ? `<span style="width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--priTxt);display:flex;align-items:center;justify-content:center">${I('check',14,'currentColor',3)}</span>` :
@@ -842,7 +855,14 @@ function uploadsHTML(){
       `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" stroke="var(--sep)" stroke-width="3" fill="none"/><circle cx="14" cy="14" r="11" stroke="var(--txt)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="${69.1 * (1 - u.p)}" transform="rotate(-90 14 14)"/></svg>`}</div>`; }).join('')}
   </div>`;
 }
-AFTER.files = () => { $('#toPC').onclick = pickFiles; $('#fromPC').onclick = () => push('outbox'); };
+function bindUploads(){
+  const b = $('#upClear'); if (!b) return;
+  b.onclick = () => {
+    for (let i = uploads.length - 1; i >= 0; i--) if (uploads[i].state === 'done' || uploads[i].state === 'err') uploads.splice(i, 1);
+    $('#ups').innerHTML = uploadsHTML(); bindUploads();
+  };
+}
+AFTER.files = () => { $('#toPC').onclick = pickFiles; $('#fromPC').onclick = () => push('outbox'); bindUploads(); };
 function pickFiles(){ if (!online) return toast('کامپیوتر در دسترس نیست', true); $('#fileIn').click(); }
 $('#fileIn').onchange = async e => {
   const files = [...e.target.files]; e.target.value = '';
@@ -852,9 +872,9 @@ $('#fileIn').onchange = async e => {
   stack = []; tab = 'files'; render();
   for (const u of mine){
     u.state = 'up';
-    try{ await upload(u.f, p => { u.p = p; const el = $('#ups'); if (el) el.innerHTML = uploadsHTML(); }); u.state = 'done'; u.p = 1; }
+    try{ await upload(u.f, p => { u.p = p; const el = $('#ups'); if (el){ el.innerHTML = uploadsHTML(); bindUploads(); } }); u.state = 'done'; u.p = 1; }
     catch(err){ u.state = 'err'; toast(err.message, true); }
-    const el = $('#ups'); if (el) el.innerHTML = uploadsHTML();
+    const el = $('#ups'); if (el){ el.innerHTML = uploadsHTML(); bindUploads(); }
   }
 };
 function upload(file, onp){
@@ -960,7 +980,7 @@ V.set = () => {
     ${row('sPC','monitor','کامپیوتر', '<span class="ltr">' + esc(online ? pcName : pcShort() || '—') + '</span>')}
     ${row('sExport','download','دانلود همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow · کد دسترسی ${esc(K)}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow · نسخه‌ی ۸ · کد دسترسی ${esc(K)}</div>`;
 };
 AFTER.set = () => {
   const need = () => { if (!online){ toast('کامپیوتر در دسترس نیست', true); return false; } return true; };
