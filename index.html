@@ -55,7 +55,6 @@ svg{display:block;flex-shrink:0}
 .inner>*{position:relative}
 .back{filter:var(--backf)}
 .rb{width:46px;height:46px;border-radius:50%;background:var(--btn);display:flex;align-items:center;justify-content:center;color:var(--txt);flex-shrink:0}
-.rb:active,.chip:active,.cta:active,.dark:active,.tile:active{transform:scale(.96)}
 .chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--btn);font-size:13.5px;font-weight:500;color:var(--sec);white-space:nowrap}
 .chip.on{background:var(--pri);color:var(--priTxt);font-weight:650}
 .cta{height:60px;border-radius:30px;background:var(--pri);color:var(--priTxt);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:17px;width:100%;
@@ -79,8 +78,9 @@ svg{display:block;flex-shrink:0}
   -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));pointer-events:none}
 .orb>*{position:relative;z-index:1}
 .orb i{display:block;border-radius:6px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.9)}
-.sw{width:51px;height:31px;border-radius:16px;background:rgba(120,120,128,.32);position:relative;flex-shrink:0;transition:.2s}
-.sw::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:.2s}
+.sw{width:51px;height:31px;border-radius:16px;background:rgba(120,120,128,.32);position:relative;flex-shrink:0;transition:background-color .3s var(--ease)}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:right .45s var(--spring),transform .2s var(--ease)}
+.sw:active::after{transform:scaleX(1.12)}
 .sw.on{background:#34C759}.sw.on::after{right:22px}
 .bar{height:5px;border-radius:3px;background:var(--sep);overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--txt);transition:width .2s}
@@ -103,7 +103,9 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 /* tab bar */
 .nav{position:fixed;left:18px;right:94px;bottom:calc(var(--sb) + 14px);height:64px;padding:5px;border-radius:32px;background:var(--nav);display:flex;z-index:20}
 .nav button{flex:1;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);position:relative}
-.nav button.act{background:var(--navAct);color:var(--txt);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1px 1px var(--rim2)}
+.nav button.act{color:var(--txt)}
+.nav button{z-index:1;transition:color .3s var(--ease)}
+.nav-ind{position:absolute;top:5px;bottom:5px;right:5px;width:calc((100% - 10px) / 4);border-radius:27px;background:var(--navAct);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1px 1px var(--rim2);transition:transform .55s var(--spring);pointer-events:none}
 .nav .bd{position:absolute;top:7px;left:calc(50% - 16px);min-width:8px;height:8px;border-radius:4px;background:#FF6FAE}
 .navs{position:fixed;right:18px;bottom:calc(var(--sb) + 14px);width:64px;height:64px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:20;color:var(--txt)}
 .fade{position:fixed;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,var(--bg0));opacity:.85;z-index:15;pointer-events:none}
@@ -136,8 +138,11 @@ textarea.field{resize:vertical;line-height:1.8}
 .lbl{font-size:12.5px;color:var(--muted);margin:12px 6px 6px}
 .seg{display:flex;padding:4px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 .5px var(--sep)}
 .seg button{flex:1;height:36px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted)}
-.seg button.on{background:var(--pri);color:var(--priTxt)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:90;transition:transform .3s cubic-bezier(.2,.9,.3,1);max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
+.seg{position:relative}
+.seg button{position:relative;z-index:1;transition:color .3s var(--ease)}
+.seg button.on{color:var(--priTxt)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px) / 3);border-radius:11px;background:var(--pri);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .5s var(--spring)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:90;transition:transform .5s var(--spring);max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
 #toast.show{transform:translate(-50%,0)}
 #toast.err{color:#FF453A}
 .empty{color:var(--muted);text-align:center;padding:40px 20px;line-height:2}
@@ -149,6 +154,39 @@ textarea.field{resize:vertical;line-height:1.8}
 .fcard img.th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .small{height:36px;border-radius:18px;font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:8px}
 .xbtn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+
+/* ---------- motion ---------- */
+:root{--spring:cubic-bezier(.34,1.32,.64,1);--ease:cubic-bezier(.22,.8,.24,1)}
+.rb,.chip,.cta,.dark,.send,.small,.navs,.lrow,.note,.fcard,.xbtn{transition:transform .25s var(--ease),background-color .3s var(--ease),color .3s var(--ease),box-shadow .3s var(--ease),opacity .3s var(--ease)}
+.rb:active,.chip:active,.cta:active,.dark:active,.send:active,.navs:active,.small:active,.xbtn:active{transform:scale(.93);transition-duration:.08s}
+.lrow:active,.note:active,.fcard:active{transform:scale(.98);transition-duration:.08s}
+.nav button:active svg{transform:scale(.88)}
+.nav button svg{transition:transform .25s var(--spring)}
+.chip.pop,.sw.pop{animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+.nav button.act svg{animation:pop .5s var(--spring)}
+.navs svg{animation:swap .45s var(--spring)}
+@keyframes swap{from{opacity:0;transform:rotate(-120deg) scale(.5)}}
+.view.in-tab{animation:vtab .45s var(--ease) both}
+.view.in-fwd{animation:vfwd .42s var(--ease) both}
+.view.in-back{animation:vback .42s var(--ease) both}
+@keyframes vtab{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
+@keyframes vback{from{opacity:0;transform:translateX(40px)}}
+.view.in-tab .note,.view.in-fwd .note,.view.in-back .note,.view.in-tab .fcard,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
+.view.in-tab .stack .tile,.view.in-fwd .stack .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes fadein{from{opacity:0}}
+.ov.out{animation:fo .28s var(--ease) forwards;pointer-events:none}
+.ov.out .sheet{animation:sd .3s var(--ease) forwards}
+@keyframes fo{to{opacity:0}}
+@keyframes sd{to{transform:translateY(55%)}}
+.comp.full{animation:grow .42s var(--spring)}
+@keyframes grow{from{opacity:.5;transform:scale(.965)}}
+.pill .dot{transition:background-color .4s,box-shadow .4s}
+.pill.on .dot{box-shadow:0 0 8px rgba(52,199,89,.8)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 
 /* iOS home-screen: size from the top with the real screen height */
 html.sa,html.sa body{height:var(--H)}
@@ -253,6 +291,7 @@ function fileKind(name){
 
 // =====================================================================  state
 const $ = s => document.querySelector(s);
+const bump = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('cf_' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('cf_' + k, JSON.stringify(v)); }catch(e){} }
@@ -283,8 +322,18 @@ keepURL();
 
 const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto'}, LS.get('opts', {}));
 let notes = LS.get('notes', []);
-let queue = LS.get('queue', []);
+let dels = LS.get('dels', []);    // ids deleted on the phone that the PC still has
+(() => {                           // notes left in the old "queue" join the new sync model
+  const q = LS.get('queue', []);
+  if (!q.length) return;
+  const ids = new Set(q.map(x => x.id));
+  notes.forEach(n => { if (ids.has(n.id)){ n.sync = 'new'; if (n.ai === 'queued') n.ai = 'off'; } });
+  LS.set('notes', notes); LS.set('queue', []);
+})();
 let cats = LS.get('cats', Object.keys(CAT));
+const AI = Object.assign({key: '', model: 'gemini-3.5-flash-lite', auto: true}, LS.get('ai', {}));
+const saveAI = () => LS.set('ai', AI);
+const GBASE = LS.get('gbase', 'https://generativelanguage.googleapis.com');
 let online = false, pcName = LS.get('pcName', 'کامپیوتر'), settings = null;
 let tab = 'type';
 let stack = [];          // pushed sub-views: {name, arg}
@@ -364,15 +413,20 @@ function applyTheme(){
 }
 mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
 applyTheme();
-function setTheme(t){ opts.theme = t; LS.set('opts', opts); applyTheme(); render(); }
+function setTheme(t, rerender = true){
+  opts.theme = t; LS.set('opts', opts);
+  const go = () => { applyTheme(); if (rerender) render(); };
+  if (document.startViewTransition) document.startViewTransition(go); else go();
+}
 
 // =====================================================================  connection
 function setOnline(v){
   const was = online; online = v;
   document.querySelectorAll('.pill').forEach(p => { p.classList.toggle('on', v); const l = p.querySelector('.pl'); if (l) l.textContent = pillText(); });
-  if (v && !was){ flush(); loadSettings(); }
+  if (v && !was){ sync(); loadSettings(); }
 }
-const pillText = () => online ? pcName : !PC || !K ? 'اتصال به کامپیوتر' : (queue.length ? 'آفلاین · ' + fa(queue.length) + ' در صف' : 'آفلاین');
+const unsynced = () => PC && K ? notes.filter(n => n.sync).length + dels.length : 0;
+const pillText = () => online ? pcName : !PC || !K ? 'اتصال به کامپیوتر' : (unsynced() ? 'آفلاین · ' + fa(unsynced()) + ' همگام‌نشده' : 'آفلاین');
 const pill = () => `<span class="chip pill lg ${online ? 'on' : ''}"><span class="pl ltr">${esc(pillText())}</span><span class="dot"></span></span>`;
 async function ping(){
   if (document.hidden || !PC || !K) return;
@@ -391,21 +445,41 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) ping
 // =====================================================================  navigation
 const TABS = [['type','keyboard','تایپ'],['notes','note','یادداشت‌ها'],['files','folder','فایل‌ها'],['set','gear','تنظیمات']];
 document.addEventListener('click', e => { if (e.target.closest('.pill') && !online) showConnect(); });
+let navIcon = '', lastKey = '', lastDepth = 0, lastAnim = '', animAt = 0;
 function renderNav(){
-  $('#nav').innerHTML = TABS.map(([k,i,l]) => `<button data-t="${k}" class="${tab===k && !stack.length ? 'act' : ''}">${I(i,22)}<span>${l}</span>${k==='notes' && queue.length ? '<span class="bd"></span>' : ''}</button>`).join('');
-  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { stack = []; tab = b.dataset.t; render(); if (tab === 'notes') refreshNotes(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings(); });
+  const nav = $('#nav');
+  if (!nav.dataset.built){
+    nav.dataset.built = '1';
+    nav.innerHTML = '<i class="nav-ind"></i>' + TABS.map(([k,i,l]) => `<button data-t="${k}">${I(i,22)}<span>${l}</span>${k === 'notes' ? '<span class="bd"></span>' : ''}</button>`).join('');
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (tab !== b.dataset.t || stack.length){ stack = []; tab = b.dataset.t; render(); }
+      if (tab === 'notes') sync(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings();   // each only re-draws if something changed
+    });
+  }
+  const idx = TABS.findIndex(t => t[0] === tab);
+  nav.querySelector('.nav-ind').style.transform = `translateX(${-idx * 100}%)`;
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('act', b.dataset.t === tab));
+  nav.querySelector('.bd').style.display = unsynced() ? '' : 'none';
   const side = {type:['upload', pickFiles], notes:['plus', () => { stack = []; tab = 'type'; opts.saveAlso = true; LS.set('opts', opts); render(); setTimeout(() => $('#t') && $('#t').focus(), 50); toast('بنویس و «فقط ذخیره» را بزن'); }],
                 files:['refresh', () => { loadOutbox(); toast('تازه شد'); }], set:['refresh', () => { ping(); loadSettings(); toast('تازه شد'); }]}[tab];
-  $('#navs').innerHTML = I(side[0], 24, 'currentColor', 2);
+  if (navIcon !== side[0]){ navIcon = side[0]; $('#navs').innerHTML = I(side[0], 24, 'currentColor', 2); }
   $('#navs').onclick = side[1];
 }
 function push(name, arg){ stack.push({name, arg}); render(); }
 function pop(){ stack.pop(); render(); }
 function render(){
   const cur = stack.length ? stack[stack.length - 1] : {name: tab};
+  const key = cur.name + ':' + (cur.arg ?? '') + ':' + stack.length;
+  const anim = key === lastKey ? '' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
+  lastKey = key; lastDepth = stack.length;
+  let cls = anim, delay = '';
+  if (anim){ lastAnim = anim; animAt = performance.now(); }
+  else if (performance.now() - animAt < 450){ cls = lastAnim; delay = `animation-delay:${-Math.round(performance.now() - animAt)}ms`; }
   const html = (V[cur.name] || V.type)(cur.arg);
   const keep = cur.name === 'type' && $('#t') ? {v: $('#t').value} : null;
-  $('#app').innerHTML = `<section class="view show ${stack.length ? 'sub' : ''}" id="view">${html}</section>`;
+  const scroll = !anim && $('#view') ? $('#view').scrollTop : 0;   // a refresh keeps your place
+  $('#app').innerHTML = `<section class="view show ${stack.length ? 'sub' : ''} ${cls}" id="view" style="${delay}">${html}</section>`;
+  if (scroll) $('#view').scrollTop = scroll;
   renderNav();
   const showNav = !stack.length;
   $('#nav').style.display = $('#navs').style.display = $('.fade').style.display = showNav ? '' : 'none';
@@ -413,8 +487,12 @@ function render(){
 }
 
 // =====================================================================  sheet
+function animOut(ov){             // every way of closing an overlay slides it away first
+  const real = ov.remove.bind(ov); let gone = false;
+  ov.remove = () => { if (gone) return; gone = true; ov.classList.add('out'); setTimeout(real, 280); };
+}
 function sheet(html, onclose){
-  const ov = document.createElement('div'); ov.className = 'ov';
+  const ov = document.createElement('div'); ov.className = 'ov'; animOut(ov);
   ov.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`;
   const close = () => { ov.remove(); onclose && onclose(); };
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
@@ -456,7 +534,7 @@ V.connect = () => `
   </div>
   <button class="cta" id="cGo" style="margin-top:14px">اتصال ${I('chevl',20,'currentColor',2.4)}</button>
   <button class="dark lg" id="cSkip" style="width:100%;margin-top:10px;flex:none">فعلاً بدون اتصال ادامه بده</button>
-  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.<br>بدون اتصال هم می‌توانی یادداشت بنویسی؛ بعداً خودکار به کامپیوتر می‌رود.</div>`;
+  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.<br>بدون کامپیوتر هم یادداشت، دسته‌بندی و اصلاح متن کار می‌کند؛ هر وقت وصل شدی، یادداشت‌ها خودکار به کامپیوتر هم می‌روند.</div>`;
 AFTER.connect = () => {
   if ($('#cPC')) $('#cPC').value = pcShort();
   $('#cK').value = K;
@@ -521,7 +599,7 @@ AFTER.type = (_, keep) => {
   ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) document.body.classList.remove('kb'); }, 100));
   document.querySelectorAll('[data-opt]').forEach(c => c.onclick = () => {
     const k = c.dataset.opt; opts[k] = !opts[k]; LS.set('opts', opts);
-    document.querySelectorAll(`[data-opt="${k}"]`).forEach(x => x.classList.toggle('on', opts[k]));
+    document.querySelectorAll(`[data-opt="${k}"]`).forEach(x => { x.classList.toggle('on', opts[k]); bump(x); });
   });
   document.querySelectorAll('.keep').forEach(b => {
     const run = () => b.dataset.act ? doAction(b.dataset.act, b) : sendKey(b.dataset.key);
@@ -591,7 +669,7 @@ function review(original, fixed, error){
   return new Promise(resolve => {
     const d = error ? null : diffHTML(original, fixed);
     const ov = document.createElement('div');
-    ov.className = 'ov'; ov.style.alignItems = 'stretch';
+    ov.className = 'ov'; ov.style.alignItems = 'stretch'; animOut(ov);
     ov.innerHTML = `<div class="sheet" style="max-height:none;height:100%;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 6px)">
       <div class="grab"></div>
       <div class="top"><button class="rb lg" id="rNo">${I('x',20)}</button><span class="tt">اصلاح هوشمند</span><button class="rb lg" id="rOk2">${I('check',20)}</button></div>
@@ -636,58 +714,152 @@ async function doAction(kind, btn){
   if (sendIt && !online) return toast('کامپیوتر در دسترس نیست؛ دکمه‌ی ذخیره را بزن تا در صف بماند', true);
   busy = true; const label = btn.innerHTML;
   try{
-    if ((opts.spell || opts.fluent) && online){
+    if (opts.spell || opts.fluent){
       btn.innerHTML = '<span class="spin"></span>';
       let fixed = null, err = null;
-      try{ fixed = (await api('/api/fix', {text, spelling: opts.spell, fluent: opts.fluent}, undefined, 70000)).text; }catch(e){ err = e.message; }
+      try{ fixed = await aiFix(text, opts.spell, opts.fluent); }catch(e){ err = e.message; }
       btn.innerHTML = label;
       if (err || opts.preview){ ta.blur(); const c = await review(text, fixed, err); if (c === null) return; text = c; }
       else text = fixed;
     }
     if (sendIt) await api('/api/type', {text, enter: kind === 'enter'});
     if (saveIt) addNote(text);
-    toast(sendIt && saveIt ? '✓ فرستاده و ذخیره شد' : sendIt ? '✓ فرستاده شد' : online ? '✓ ذخیره شد' : '✓ در صف ذخیره ماند');
+    toast(sendIt && saveIt ? '✓ فرستاده و ذخیره شد' : sendIt ? '✓ فرستاده شد' : '✓ ذخیره شد');
     ta.value = ''; LS.set('draft', ''); ta.dispatchEvent(new Event('input'));
   }catch(e){ toast(e.message, true); }
   finally{ btn.innerHTML = label; busy = false; }
 }
 
-// ---------- notes data
-function saveLocal(){ LS.set('notes', notes); LS.set('queue', queue); document.querySelectorAll('.pill .pl').forEach(l => l.textContent = pillText()); }
-function addNote(text){
-  const n = {id: uid(), text, title: '', category: '', summary: '', created: new Date().toISOString(), pinned: false, ai: 'queued'};
-  queue.push(n); notes.unshift(n); saveLocal(); renderNav();
-  if (online) flush();
-}
-let flushing = false;
-async function flush(){
-  if (flushing || !queue.length) return;
-  flushing = true;
+// ---------- Gemini, straight from the phone (the PC is only a fallback)
+const FIX_SPELL = `You correct text typed on a phone by a Persian-speaking content creator.
+Fix ONLY spelling mistakes, typos, wrong or missing half-spaces (نیم‌فاصله) and obvious punctuation slips.
+Do not reword, reorder, translate, shorten or add anything. Keep the language exactly as written (Persian, English, Finglish or mixed), keep line breaks, emojis, links and code untouched.
+If nothing needs fixing, return the text unchanged.
+Return JSON: {"text": "<corrected text>"}`;
+const FIX_FLUENT = `You polish text typed on a phone by a Persian-speaking content creator.
+Make it more fluent, clear and complete while keeping the author's meaning, intent, tone and language (Persian stays Persian, English stays English).
+Fix spelling and half-spaces (نیم‌فاصله) too. You may finish a half-written sentence or smooth awkward grammar, but do not add new facts, ideas or claims the author did not imply, and keep roughly the same length.
+If the text is a prompt for an AI image/video/text tool, keep it a prompt in the same language and only make it clearer and more precise.
+Keep links, code, names and emojis untouched. Keep line breaks where they make sense.
+Return JSON: {"text": "<improved text>"}`;
+const CLASSIFY_PROMPT = `You organise the saved notes of a Persian-speaking Instagram content creator (AI-generated reels, prompts for image/video models, scripts, ideas, links, code, tasks, personal notes).
+Given one note, return JSON exactly like:
+{"category": "...", "title": "...", "summary": "..."}
+- category: choose the best fitting one from this list, written exactly as in the list: %s
+  Only if none of them fits at all, invent one new short Persian category (1-3 words).
+- title: a short, specific Persian title (at most 8 words) that tells what this note is.
+- summary: Persian, at most 2 short sentences (under 200 characters): what the note is about and what it is for. No filler.
+Write title and summary in Persian even when the note is in English. Never invent details that are not in the note.`;
+async function gemini(system, user){
+  if (!AI.key) throw new Error('کلید Gemini در تنظیمات وارد نشده');
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 60000);
+  let r;
   try{
-    while (queue.length){
-      const n = queue[0];
-      const saved = await api('/api/notes', {id: n.id, text: n.text, created: n.created});
-      queue.shift(); notes = notes.map(x => x.id === n.id ? saved : x); saveLocal();
-    }
-  }catch(e){}
-  flushing = false; renderNav();
-  refreshNotes();
-}
-let pollT;
-async function refreshNotes(){
-  if (online){
-    try{
-      const list = await api('/api/notes');
-      const qIds = new Set(queue.map(q => q.id));
-      notes = queue.slice().reverse().concat(list.filter(n => !qIds.has(n.id)));
-      saveLocal();
-    }catch(e){}
+    r = await fetch(GBASE + '/v1beta/models/' + encodeURIComponent(AI.model) + ':generateContent', {method: 'POST', signal: ctl.signal,
+      headers: {'Content-Type': 'application/json', 'x-goog-api-key': AI.key},
+      body: JSON.stringify({systemInstruction: {parts: [{text: system}]}, contents: [{role: 'user', parts: [{text: user}]}], generationConfig: {responseMimeType: 'application/json'}})});
+  }catch(e){ throw new Error(e.name === 'AbortError' ? 'Gemini جواب نداد؛ دوباره امتحان کن' : 'به Gemini وصل نشد؛ VPN گوشی روشن است؟'); }
+  finally{ clearTimeout(tm); }
+  const s = await r.text();
+  if (!r.ok){
+    if (/API_KEY_INVALID|API key not valid/.test(s)) throw new Error('کلید Gemini نامعتبر است');
+    if (/location is not supported|FAILED_PRECONDITION/.test(s)) throw new Error('Gemini از این منطقه در دسترس نیست؛ VPN گوشی را روشن کن');
+    if (r.status === 429) throw new Error('سهمیه‌ی Gemini فعلاً تمام شده؛ کمی بعد امتحان کن');
+    if (r.status === 404) throw new Error('مدل ' + AI.model + ' پیدا نشد؛ مدل دیگری انتخاب کن');
+    throw new Error('خطای Gemini (' + r.status + ')');
   }
-  const cur = stack.length ? stack[stack.length - 1].name : tab;
-  if (['notes','cat','note','search'].includes(cur)) render();
-  clearTimeout(pollT);
-  if (online && notes.some(n => n.ai === 'pending')) pollT = setTimeout(refreshNotes, 3000);
+  let txt = '';
+  try{ (JSON.parse(s).candidates[0].content.parts || []).forEach(p => { if (!p.thought) txt += p.text || ''; }); }catch(e){ throw new Error('پاسخ Gemini خالی بود'); }
+  txt = txt.trim().replace(/^```(json)?/, '').replace(/```$/, '');
+  try{ return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); }catch(e){ throw new Error('پاسخ Gemini قابل خواندن نبود'); }
 }
+async function aiFix(text, spelling, fluent){
+  if (AI.key){ const r = await gemini(fluent ? FIX_FLUENT : FIX_SPELL, text); return String(r.text || '').trim() ? r.text : text; }
+  if (online) return (await api('/api/fix', {text, spelling, fluent}, undefined, 70000)).text;
+  throw new Error('برای اصلاح متن، کلید Gemini را در تنظیمات وارد کن');
+}
+async function aiTest(){
+  if (AI.key) return (await gemini('Reply with JSON {"reply": "..."} where reply is a very short friendly Persian greeting.', 'سلام')).reply;
+  if (online) return (await api('/api/ai-test', {}, undefined, 70000)).reply;
+  throw new Error('اول کلید Gemini را وارد کن');
+}
+function saveCats(){ LS.set('cats', cats); if (online) api('/api/settings', {categories: cats}).catch(() => {}); }
+
+// ---------- notes data: the phone keeps its own notes; the PC gets a copy whenever it is reachable
+function saveLocal(){ LS.set('notes', notes); LS.set('dels', dels); document.querySelectorAll('.pill .pl').forEach(l => l.textContent = pillText()); }
+function touch(n){ n.updated = new Date().toISOString(); if (n.sync !== 'new') n.sync = 'dirty'; }
+function rerenderNotes(){
+  const cur = stack.length ? stack[stack.length - 1].name : tab;
+  if (['notes','cat','note','search'].includes(cur)) render(); else renderNav();
+}
+function addNote(text){
+  const now = new Date().toISOString();
+  const n = {id: uid(), text, title: '', category: '', summary: '', created: now, updated: now, pinned: false, ai: 'off', sync: 'new'};
+  notes.unshift(n); saveLocal(); renderNav();
+  if (AI.key && AI.auto) classifyLocal(n.id); else sync();
+}
+async function classifyLocal(id){
+  let n = notes.find(x => x.id === id); if (!n) return;
+  n.ai = 'pending'; n.aiError = ''; saveLocal(); rerenderNotes();
+  let res = null, err = null;
+  try{ res = await gemini(CLASSIFY_PROMPT.replace('%s', cats.join('، ')), n.text.slice(0, 12000)); }catch(e){ err = e.message; }
+  n = notes.find(x => x.id === id); if (!n) return;
+  if (err){ n.ai = 'error'; n.aiError = err; }
+  else {
+    const c = String(res.category || '').trim(), t = String(res.title || '').trim();
+    if (c){ n.category = c; if (!cats.includes(c)){ cats.push(c); saveCats(); } }
+    if (t) n.title = t;
+    n.summary = String(res.summary || '').trim();
+    n.ai = 'done'; n.aiError = '';
+  }
+  touch(n); saveLocal(); rerenderNotes(); sync();
+}
+function reclassify(n){
+  if (AI.key) return classifyLocal(n.id);
+  if (online && !n.sync) return api('/api/notes/' + n.id + '/ai', {}).then(() => { n.ai = 'pending'; saveLocal(); rerenderNotes(); sync(); }).catch(e => toast(e.message, true));
+  toast('برای دسته‌بندی، کلید Gemini را در تنظیمات وارد کن', true);
+}
+let syncing = false, pollT;
+const notFound = e => /پیدا نشد/.test(e.message);
+async function sync(){
+  if (syncing || !online) return;
+  syncing = true;
+  const before = JSON.stringify(notes);
+  try{
+    for (const id of dels.slice()){
+      try{ await api('/api/notes/' + id, undefined, 'DELETE'); }catch(e){ if (!notFound(e)) throw e; }
+      dels = dels.filter(x => x !== id); saveLocal();
+    }
+    for (const n of notes.filter(x => x.sync && x.ai !== 'pending')){
+      const stamp = n.updated;
+      const body = {id: n.id, text: n.text, title: n.title, category: n.category, summary: n.summary, pinned: n.pinned, created: n.created, ai: n.ai === 'done' ? 'done' : ''};
+      let saved = null;
+      if (n.sync === 'dirty'){ try{ saved = await api('/api/notes/' + n.id, body, 'PUT'); }catch(e){ if (!notFound(e)) throw e; } }
+      if (!saved) saved = await api('/api/notes', body);
+      if (!notes.includes(n)) continue;                       // deleted while uploading
+      if (n.updated === stamp){ Object.assign(n, saved); delete n.sync; }
+      else n.sync = 'dirty';                                  // edited while uploading: send again
+      saveLocal();
+    }
+    const list = await api('/api/notes');
+    const pc = new Map(list.map(p => [p.id, p]));
+    const out = [];
+    for (const n of notes){
+      const p = pc.get(n.id);
+      if (n.sync || !p){ if (!p) n.sync = n.sync || 'new'; out.push(n); }   // a PC that lacks it gets it again
+      else out.push(p);
+      pc.delete(n.id);
+    }
+    for (const p of pc.values()) if (!dels.includes(p.id)) out.push(p);
+    notes = out.sort((a, b) => b.created > a.created ? 1 : -1);
+    saveLocal();
+  }catch(e){}
+  syncing = false;
+  if (JSON.stringify(notes) !== before) rerenderNotes(); else renderNav();
+  clearTimeout(pollT);
+  if (online && notes.some(n => n.sync || n.ai === 'pending')) pollT = setTimeout(sync, 3000);
+}
+function refreshNotes(){ if (online) sync(); else rerenderNotes(); }
 const catOf = n => n.category || 'متفرقه';
 function catCounts(){
   const m = {}; notes.forEach(n => { const c = catOf(n); m[c] = (m[c] || 0) + 1; });
@@ -713,7 +885,7 @@ V.notes = () => {
   <div class="h1 center" style="font-size:28px;margin-top:6px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
   ${rest.length ? `<div class="panel" style="margin-top:14px;padding:2px 16px">${rest.map(([c, n]) =>
     `<button class="lrow" data-cat="${esc(c)}" style="width:100%;text-align:right">${catOrb(c, 40, '30%')}<div style="flex:1"><div style="font-size:15.5px;font-weight:600">${esc(c)}</div><div class="cap">${fa(n)} یادداشت</div></div>${I('chevl',18,'var(--dim)')}</button>`).join('')}</div>` : ''}
-  ${queue.length ? `<div class="cap center" style="margin-top:12px">${fa(queue.length)} یادداشت در صف؛ با وصل شدن کامپیوتر همگام می‌شوند.</div>` : ''}
+  ${unsynced() ? `<div class="cap center" style="margin-top:12px">${fa(unsynced())} تغییر هنوز به کامپیوتر نرسیده؛ با وصل شدن خودکار همگام می‌شود.</div>` : ''}
   ` : `<div class="empty" style="margin-top:60px">${orb('violet',90,'sparkles')}<div style="margin-top:24px" class="h2">هنوز یادداشتی نداری</div>
      <div style="margin-top:6px">در صفحه‌ی تایپ دکمه‌ی ذخیره ${I('bookmark',14)} را بزن، یا «ذخیره هم بشه» را روشن کن.</div></div>`}`;
 };
@@ -724,9 +896,9 @@ AFTER.notes = () => {
 };
 
 // ---------- note cards
-function noteCard(n){
-  const st = n.ai === 'queued' ? '<span>📴 در صف</span>' : n.ai === 'pending' ? '<span><span class="spin" style="width:10px;height:10px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? '<span style="color:#FF9F0A">⚠ دسته‌بندی نشد</span>' : '';
-  return `<button class="panel note" data-note="${esc(n.id)}" style="display:block;width:100%;text-align:right">
+function noteCard(n, i = 0){
+  const st = (n.sync && PC && K ? '<span>⇡ همگام‌نشده</span>' : '') + (n.ai === 'pending' ? '<span><span class="spin" style="width:10px;height:10px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? '<span style="color:#FF9F0A">⚠ دسته‌بندی نشد</span>' : '');
+  return `<button class="panel note" data-note="${esc(n.id)}" style="display:block;width:100%;text-align:right;--i:${Math.min(i, 12)}">
     <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-size:15.5px;font-weight:650;line-height:1.6" dir="auto">${esc(n.title || n.text.slice(0, 60))}</div>${n.pinned ? I('pin',16) : ''}</div>
     <div style="font-size:13.5px;color:var(--muted);line-height:1.8;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" dir="auto">${esc(n.summary || n.text.slice(0, 180))}</div>
     <div class="cap" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><span>${fmtTime(n.created)}</span>${st}</div></button>`;
@@ -734,7 +906,7 @@ function noteCard(n){
 function grouped(list){
   list = list.slice().sort((a, b) => (b.pinned - a.pinned) || (b.created > a.created ? 1 : -1));
   let out = '', last = '';
-  list.forEach(n => { const l = n.pinned ? '📌 سنجاق‌شده' : dayLabel(n.created); if (l !== last){ out += `<div class="daylbl">${l}</div>`; last = l; } out += noteCard(n); });
+  list.forEach((n, i) => { const l = n.pinned ? '📌 سنجاق‌شده' : dayLabel(n.created); if (l !== last){ out += `<div class="daylbl">${l}</div>`; last = l; } out += noteCard(n, i); });
   return out;
 }
 function bindNotes(){ document.querySelectorAll('[data-note]').forEach(el => el.onclick = () => push('note', el.dataset.note)); }
@@ -781,7 +953,7 @@ V.note = id => {
   <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">یادداشت</span><button class="rb lg" id="nMore">${I('dots',22)}</button></div>
   <div style="display:flex;justify-content:center;margin-top:4px;height:214px;position:relative">${tileCard(p, ic, esc(catOf(n)), fmtDate(n.created),{w:180,h:214,inner:132,os:76,lock:n.pinned,style:'left:50%;transform:translateX(-50%)'})}</div>
   <div class="center" style="margin-top:16px">${n.pinned ? `<span class="badge"><b>${I('pin',12,'currentColor',2.2)} سنجاق</b></span>` : ''}
-    ${n.ai === 'pending' ? '<span class="cap"><span class="spin" style="width:11px;height:11px"></span> در حال دسته‌بندی…</span>' : n.ai === 'queued' ? '<span class="cap">📴 در صف همگام‌سازی</span>' : n.ai === 'error' ? `<span class="cap" style="color:#FF9F0A">⚠ ${esc(n.aiError || 'دسته‌بندی نشد')}</span>` : ''}</div>
+    ${n.ai === 'pending' ? '<span class="cap"><span class="spin" style="width:11px;height:11px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? `<span class="cap" style="color:#FF9F0A">⚠ ${esc(n.aiError || 'دسته‌بندی نشد')}</span>` : ''}</div>
   <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
@@ -794,23 +966,22 @@ V.note = id => {
 AFTER.note = id => {
   $('#back').onclick = pop;
   const n = notes.find(x => x.id === id); if (!n) return;
-  const queued = n.ai === 'queued';
-  $('#nSend').onclick = async () => { try{ await api('/api/type', {text: n.text, enter: false}); toast('✓ فرستاده شد'); }catch(e){ toast(e.message, true); } };
+  $('#nSend').onclick = async () => { if (!online) return toast('کامپیوتر در دسترس نیست', true); try{ await api('/api/type', {text: n.text, enter: false}); toast('✓ فرستاده شد'); }catch(e){ toast(e.message, true); } };
   $('#nCopy').onclick = async () => { try{ await navigator.clipboard.writeText(n.text); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
-  $('#nEdit').onclick = () => queued ? toast('بعد از همگام‌سازی قابل ویرایش است', true) : editNote(n);
-  $('#nAI').onclick = async () => { if (queued) return toast('هنوز در صف است', true); try{ await api('/api/notes/' + n.id + '/ai', {}); toast('در حال دسته‌بندی…'); refreshNotes(); }catch(e){ toast(e.message, true); } };
+  $('#nEdit').onclick = () => editNote(n);
+  $('#nAI').onclick = () => reclassify(n);
   $('#nDel').onclick = async () => {
     if (!await confirmSheet('این یادداشت حذف شود؟', 'حذف', true)) return;
-    if (queued){ queue = queue.filter(x => x.id !== n.id); notes = notes.filter(x => x.id !== n.id); saveLocal(); pop(); return; }
-    try{ await api('/api/notes/' + n.id, undefined, 'DELETE'); notes = notes.filter(x => x.id !== n.id); saveLocal(); pop(); toast('حذف شد'); }catch(e){ toast(e.message, true); }
+    if (n.sync !== 'new') dels.push(n.id);
+    notes = notes.filter(x => x.id !== n.id); saveLocal(); pop(); toast('حذف شد'); sync();
   };
   $('#nMore').onclick = () => {
     const ov = sheet(`<div class="panel" style="padding:2px 16px">
       <button class="lrow" id="mPin" style="width:100%">${I('pin',19)}<span style="flex:1;text-align:right;font-size:15.5px">${n.pinned ? 'برداشتن سنجاق' : 'سنجاق کردن'}</span></button>
       <button class="lrow" id="mMove" style="width:100%">${I('folder',19)}<span style="flex:1;text-align:right;font-size:15.5px">انتقال به دسته‌ی دیگر</span></button>
       <button class="lrow" id="mShare" style="width:100%">${I('upload',19)}<span style="flex:1;text-align:right;font-size:15.5px">اشتراک‌گذاری</span></button></div>`);
-    ov.querySelector('#mPin').onclick = async () => { ov.remove(); if (queued) return toast('هنوز در صف است', true); try{ await api('/api/notes/' + n.id, {pinned: !n.pinned}, 'PUT'); await refreshNotes(); }catch(e){ toast(e.message, true); } };
-    ov.querySelector('#mMove').onclick = () => { ov.remove(); queued ? toast('هنوز در صف است', true) : moveNote(n); };
+    ov.querySelector('#mPin').onclick = () => { ov.remove(); n.pinned = !n.pinned; touch(n); saveLocal(); render(); sync(); };
+    ov.querySelector('#mMove').onclick = () => { ov.remove(); moveNote(n); };
     ov.querySelector('#mShare').onclick = async () => { ov.remove(); try{ await navigator.share({text: n.text, title: n.title}); }catch(e){} };
   };
 };
@@ -818,7 +989,7 @@ function moveNote(n){
   const list = [...new Set([...cats, ...notes.map(catOf)])];
   const ov = sheet(`<div class="tt center" style="margin-bottom:12px">انتقال به…</div><div class="panel" style="padding:2px 16px">${list.map(c =>
     `<button class="lrow" data-mc="${esc(c)}" style="width:100%">${catOrb(c,34,'30%')}<span style="flex:1;text-align:right;font-size:15.5px">${esc(c)}</span>${c === catOf(n) ? I('check',18) : ''}</button>`).join('')}</div>`);
-  ov.querySelectorAll('[data-mc]').forEach(b => b.onclick = async () => { ov.remove(); try{ await api('/api/notes/' + n.id, {category: b.dataset.mc}, 'PUT'); await refreshNotes(); toast('✓ منتقل شد'); }catch(e){ toast(e.message, true); } });
+  ov.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { ov.remove(); n.category = b.dataset.mc; touch(n); saveLocal(); render(); toast('✓ منتقل شد'); sync(); });
 }
 function editNote(n){
   const ov = sheet(`<div class="top" style="height:auto;margin-bottom:6px"><button class="rb lg" id="eNo">${I('x',20)}</button><span class="tt">ویرایش یادداشت</span><button class="rb lg" id="eOk">${I('check',20)}</button></div>
@@ -828,7 +999,11 @@ function editNote(n){
   const q = s => ov.querySelector(s);
   q('#eT').value = n.title || ''; q('#eS').value = n.summary || ''; q('#eX').value = n.text;
   q('#eNo').onclick = () => ov.remove();
-  q('#eOk').onclick = async () => { try{ await api('/api/notes/' + n.id, {title: q('#eT').value, summary: q('#eS').value, text: q('#eX').value}, 'PUT'); ov.remove(); toast('✓ ذخیره شد'); refreshNotes(); }catch(e){ toast(e.message, true); } };
+  q('#eOk').onclick = () => {
+    const x = q('#eX').value; if (!x.trim()) return toast('متن خالی است', true);
+    n.title = q('#eT').value.trim(); n.summary = q('#eS').value.trim(); n.text = x;
+    touch(n); saveLocal(); ov.remove(); render(); toast('✓ ذخیره شد'); sync();
+  };
 }
 
 // ---------- files
@@ -893,9 +1068,10 @@ let outbox = [], clipText = null;
 const got = {};      // name -> File (downloaded this session)
 async function loadOutbox(){
   if (!online) return;
+  const was = JSON.stringify(outbox);
   try{ outbox = await api('/api/outbox'); }catch(e){ return; }
   const cur = stack.length ? stack[stack.length - 1].name : tab;
-  if (cur === 'outbox' || cur === 'files') render();
+  if ((cur === 'outbox' || cur === 'files') && JSON.stringify(outbox) !== was) render();
 }
 V.outbox = () => `
   <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">از کامپیوتر</span><button class="rb lg" id="oRef">${I('refresh',20)}</button></div>
@@ -905,7 +1081,7 @@ V.outbox = () => `
     <button class="chip on lg" id="oClip" style="height:38px">${I('copy',15)} ${clipText ? 'کپی' : 'دریافت'}</button>
   </div>
   ${online ? (outbox.length ? `<div class="grid2" style="margin-top:14px">${outbox.map((f, i) => { const [ic, p] = fileKind(f.name); const isImg = ic === 'image' && !/\.(heic|heif|tif|tiff)$/i.test(f.name);
-    return `<div class="panel fcard" data-i="${i}"><div class="inner">${isImg ? `<img class="th" loading="lazy" src="${PC}/api/outbox/${encodeURIComponent(f.name)}?k=${encodeURIComponent(K)}" alt="">` : orb(p, 66, ic)}<button class="xbtn" data-del="${i}">${I('x',14,'#fff',2.4)}</button></div>
+    return `<div class="panel fcard" data-i="${i}" style="--i:${Math.min(i, 12)}"><div class="inner">${isImg ? `<img class="th" loading="lazy" src="${PC}/api/outbox/${encodeURIComponent(f.name)}?k=${encodeURIComponent(K)}" alt="">` : orb(p, 66, ic)}<button class="xbtn" data-del="${i}">${I('x',14,'#fff',2.4)}</button></div>
       <div style="padding:8px 6px 4px"><div class="ltr" style="font-size:12.5px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div><div class="cap" style="font-size:11px">${fmtSize(f.size)}</div>
       <div data-act="${i}">${got[f.name] ? `<button class="small" style="background:var(--pri);color:var(--priTxt)">${I('download',14)} ذخیره</button>` : `<button class="small lg" style="background:var(--btn)">دریافت</button>`}</div></div></div>`; }).join('')}</div>`
     : '<div class="empty">پوشه‌ی «به گوشی» روی کامپیوتر خالی است.<br>فایل را آنجا بگذار و تازه‌سازی را بزن.</div>')
@@ -944,75 +1120,104 @@ function getFile(f, slot){
   x.send();
 }
 
-// ---------- settings
+// ---------- settings (Gemini lives on the phone; only the proxy belongs to the PC)
 async function loadSettings(){
   if (!online) return;
-  try{ settings = await api('/api/settings'); cats = settings.categories; LS.set('cats', cats); }catch(e){ return; }
+  const was = JSON.stringify([settings, cats]);
+  try{ settings = await api('/api/settings'); }catch(e){ return; }
+  const pcCats = settings.categories || [];
+  const merged = [...new Set([...cats, ...pcCats])];
+  cats = merged; LS.set('cats', cats);
+  const up = {};
+  if (merged.length !== pcCats.length) up.categories = cats;
+  if (AI.key && !settings.hasKey){ up.apiKey = AI.key; up.model = AI.model; }     // the PC dashboard can use it too
+  if (Object.keys(up).length) api('/api/settings', up).then(x => { settings = x; }).catch(() => {});
   const cur = stack.length ? stack[stack.length - 1].name : tab;
-  if (cur === 'set') render();
+  if (cur === 'set' && JSON.stringify([settings, cats]) !== was) render();
 }
 const MODELS = [['gemini-3.5-flash-lite','Flash-Lite 3.5','سریع و ارزان (پیشنهادی)'],['gemini-3.8-flash','Flash 3.8','دقیق‌تر']];
+const THEMES = [['auto','خودکار'],['light','روشن'],['dark','تیره']];
 V.set = () => {
   const s = settings;
-  const ok = online && s && s.hasKey;
+  const viaPC = !AI.key && online && s && s.hasKey;
+  const model = (MODELS.find(m => m[0] === AI.model) || [AI.model, AI.model])[1];
   const row = (id, ic, t, v) => `<button class="lrow" id="${id}" style="width:100%">${I(ic,19,'var(--muted)')}<span style="flex:1;text-align:right;font-size:15px;font-weight:500">${t}</span><span class="cap" style="font-size:14px">${v}</span>${I('chevl',16,'var(--dim)')}</button>`;
-  const model = s ? (MODELS.find(m => m[0] === s.model) || [s.model, s.model])[1] : '—';
+  const th = Math.max(0, THEMES.findIndex(t => t[0] === opts.theme));
   return `
   <div class="top"><span style="width:46px"></span><span class="tt">تنظیمات</span><span style="width:46px"></span></div>
-  <div style="position:relative;height:206px;margin-top:2px">${tileCard('violet','eyes','<span class="ltr">Gemini</span>', !online ? 'کامپیوتر آفلاین' : ok ? 'متصل · <span class="ltr">' + esc(model) + '</span>' : 'کلید وارد نشده',{w:176,h:206,inner:128,os:76,style:'left:50%;transform:translateX(-50%)'})}</div>
+  <div style="position:relative;height:206px;margin-top:2px">${tileCard('violet','eyes','<span class="ltr">Gemini</span>', AI.key ? 'آماده · <span class="ltr">' + esc(model) + '</span>' : viaPC ? 'از طریق کامپیوتر' : 'کلید وارد نشده',{w:176,h:206,inner:128,os:76,style:'left:50%;transform:translateX(-50%)'})}</div>
   <div class="center" style="margin-top:14px"><span class="badge"><b>AI</b>دستیار هوشمند</span></div>
   <div class="panel" style="margin-top:14px;padding:2px 16px">
-    ${row('sKey','key','کلید API', s && s.hasKey ? '<span class="ltr">' + esc(s.keyHint) + '</span>' : 'وارد نشده')}
+    ${row('sKey','key','کلید API', AI.key ? '<span class="ltr">…' + esc(AI.key.slice(-4)) + '</span>' : viaPC ? 'فقط روی کامپیوتر' : 'وارد نشده')}
     ${row('sModel','sparkles','مدل', '<span class="ltr">' + esc(model) + '</span>')}
-    ${row('sProxy','globe','پروکسی', s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sTest','wifi','تست اتصال Gemini', '')}
   </div>
   <div class="panel" style="margin-top:10px;padding:2px 16px">
-    <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">دسته‌بندی و تیتر خودکار</div><div class="cap">برای هر یادداشت ذخیره‌شده</div></div><button class="sw ${s && s.autoAI ? 'on' : ''}" id="sAuto"></button></div>
+    <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">دسته‌بندی و تیتر خودکار</div><div class="cap">برای هر یادداشت ذخیره‌شده</div></div><button class="sw ${AI.auto ? 'on' : ''}" id="sAuto"></button></div>
     <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">پیش‌نمایش اصلاح</div><div class="cap">قبل از ارسال نشانم بده</div></div><button class="sw ${opts.preview ? 'on' : ''}" id="sPrev"></button></div>
     ${row('sCats','folder','دسته‌ها', fa(cats.length))}
   </div>
   <div class="panel" style="margin-top:10px;padding:12px 16px">
     <div style="font-size:15px;font-weight:500;margin-bottom:10px">ظاهر</div>
-    <div class="seg" id="sTheme">${[['auto','خودکار'],['light','روشن'],['dark','تیره']].map(([k,l]) => `<button data-th="${k}" class="${opts.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="seg" id="sTheme"><i class="thumb" style="transform:translateX(${-th * 100}%)"></i>${THEMES.map(([k,l]) => `<button data-th="${k}" class="${opts.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   </div>
   <div class="panel" style="margin-top:10px;padding:2px 16px">
-    ${row('sPC','monitor','کامپیوتر', '<span class="ltr">' + esc(online ? pcName : pcShort() || '—') + '</span>')}
-    ${row('sExport','download','دانلود همه‌ی یادداشت‌ها', '')}
+    ${row('sPC','monitor','کامپیوتر', '<span class="ltr">' + esc(online ? pcName : pcShort() || 'وصل نشده') + '</span>')}
+    ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
+    ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow · نسخه‌ی ۸ · کد دسترسی ${esc(K)}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow · نسخه‌ی ۹${K ? ' · کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
-  const need = () => { if (!online){ toast('کامپیوتر در دسترس نیست', true); return false; } return true; };
-  const save = async body => { try{ await api('/api/settings', body); await loadSettings(); toast('✓ ذخیره شد'); }catch(e){ toast(e.message, true); } };
-  $('#sKey').onclick = () => { if (!need()) return;
-    const ov = sheet(`<div class="tt center">کلید Gemini</div><div class="cap center" style="margin:6px 0 12px">از <span class="ltr">aistudio.google.com/apikey</span> بگیر. درخواست‌ها از کامپیوتر فرستاده می‌شوند، پس VPN کامپیوتر روشن باشد.</div>
-      <input class="field ltr" id="kIn" type="password" placeholder="AIza…" autocomplete="off" style="text-align:left"><button class="cta" id="kOk" style="margin-top:12px">ذخیره</button>`);
-    ov.querySelector('#kOk').onclick = () => { const v = ov.querySelector('#kIn').value.trim(); if (!v) return; ov.remove(); save({apiKey: v}); }; };
-  $('#sModel').onclick = () => { if (!need()) return;
+  const pcSave = body => online ? api('/api/settings', body).then(x => { settings = x; }).catch(() => {}) : Promise.resolve();
+  const flip = (el, on) => { el.classList.toggle('on', on); bump(el); };
+  $('#sKey').onclick = () => {
+    const ov = sheet(`<div class="tt center">کلید Gemini</div><div class="cap center" style="margin:6px 0 12px;line-height:1.9">از <span class="ltr">aistudio.google.com/apikey</span> بگیر. روی همین گوشی ذخیره می‌شود و درخواست‌ها مستقیم از گوشی می‌روند، پس VPN گوشی روشن باشد.</div>
+      <input class="field ltr" id="kIn" type="password" placeholder="AIza…" autocomplete="off" style="text-align:left"><button class="cta" id="kOk" style="margin-top:12px">ذخیره و تست</button>
+      ${AI.key ? '<button class="dark lg" id="kDel" style="width:100%;margin-top:10px;flex:none;color:#FF453A">حذف کلید از گوشی</button>' : ''}`);
+    ov.querySelector('#kOk').onclick = async () => {
+      const v = ov.querySelector('#kIn').value.trim(); if (!v) return;
+      ov.remove(); AI.key = v; saveAI(); pcSave({apiKey: v, model: AI.model}); render();
+      toast('در حال تست کلید…');
+      try{ toast('✓ Gemini: ' + await aiTest()); }catch(e){ toast(e.message, true); }
+    };
+    const d = ov.querySelector('#kDel'); if (d) d.onclick = () => { ov.remove(); AI.key = ''; saveAI(); render(); toast('کلید از گوشی حذف شد'); };
+  };
+  $('#sModel').onclick = () => {
     const ov = sheet(`<div class="tt center" style="margin-bottom:12px">مدل</div><div class="panel" style="padding:2px 16px">${MODELS.map(m =>
-      `<button class="lrow" data-m="${m[0]}" style="width:100%"><div style="flex:1;text-align:right"><div class="ltr" style="font-size:15.5px;font-weight:600;text-align:right">${m[1]}</div><div class="cap">${m[2]}</div></div>${settings && settings.model === m[0] ? I('check',18) : ''}</button>`).join('')}</div>
+      `<button class="lrow" data-m="${m[0]}" style="width:100%"><div style="flex:1;text-align:right"><div class="ltr" style="font-size:15.5px;font-weight:600;text-align:right">${m[1]}</div><div class="cap">${m[2]}</div></div>${AI.model === m[0] ? I('check',18) : ''}</button>`).join('')}</div>
       <div class="lbl">مدل دیگر</div><div class="row"><input class="field ltr" id="mIn" placeholder="model id" style="text-align:left"><button class="chip on lg" id="mOk" style="height:52px">ثبت</button></div>`);
-    ov.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { ov.remove(); save({model: b.dataset.m}); });
-    ov.querySelector('#mOk').onclick = () => { const v = ov.querySelector('#mIn').value.trim(); if (v){ ov.remove(); save({model: v}); } }; };
-  $('#sProxy').onclick = () => { if (!need()) return;
-    const ov = sheet(`<div class="tt center">پروکسی کامپیوتر برای Gemini</div><div class="cap center" style="margin:6px 0 12px">«auto» یعنی پروکسی ویندوز (برای بیشتر VPNها درست است). یا مثلاً <span class="ltr">socks5://127.0.0.1:10808</span></div>
+    const set = v => { ov.remove(); AI.model = v; saveAI(); pcSave({model: v}); render(); toast('✓ ذخیره شد'); };
+    ov.querySelectorAll('[data-m]').forEach(b => b.onclick = () => set(b.dataset.m));
+    ov.querySelector('#mOk').onclick = () => { const v = ov.querySelector('#mIn').value.trim(); if (v) set(v); };
+  };
+  $('#sTest').onclick = async () => { toast('در حال تست…'); try{ toast('✓ Gemini: ' + await aiTest()); }catch(e){ toast(e.message, true); } };
+  $('#sAuto').onclick = e => { AI.auto = !AI.auto; saveAI(); flip(e.currentTarget, AI.auto); pcSave({autoAI: AI.auto}); };
+  $('#sPrev').onclick = e => { opts.preview = !opts.preview; LS.set('opts', opts); flip(e.currentTarget, opts.preview); };
+  const seg = $('#sTheme');
+  seg.querySelectorAll('button').forEach((b, i) => b.onclick = () => {
+    seg.querySelector('.thumb').style.transform = `translateX(${-i * 100}%)`;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    setTimeout(() => setTheme(b.dataset.th, false), 180);      // let the thumb travel, then fade the colours
+  });
+  $('#sCats').onclick = () => {
+    const draw = ov => { ov.querySelector('#cl').innerHTML = cats.map((c, i) => `<div class="lrow">${catOrb(c,34,'30%')}<span style="flex:1;font-size:15.5px">${esc(c)}</span><button data-ci="${i}" style="color:#FF453A">${I('trash',18)}</button></div>`).join('');
+      ov.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { if (cats.length < 2) return toast('حداقل یک دسته لازم است', true); cats = cats.filter((_, i) => i !== +b.dataset.ci); saveCats(); draw(ov); }); };
+    const ov = sheet(`<div class="tt center" style="margin-bottom:12px">دسته‌ها</div><div class="panel" style="padding:2px 16px" id="cl"></div>
+      <div class="row" style="margin-top:12px"><input class="field" id="cIn" placeholder="دسته‌ی جدید"><button class="chip on lg" id="cAdd" style="height:52px">افزودن</button></div>`, () => render());
+    draw(ov);
+    ov.querySelector('#cAdd').onclick = () => { const v = ov.querySelector('#cIn').value.trim(); if (!v || cats.includes(v)) return; ov.querySelector('#cIn').value = ''; cats.push(v); saveCats(); draw(ov); };
+  };
+  $('#sPC').onclick = () => showConnect();
+  $('#sProxy').onclick = () => {
+    if (!online) return toast('پروکسی مخصوص کامپیوتر است و کامپیوتر الان در دسترس نیست', true);
+    const ov = sheet(`<div class="tt center">پروکسی کامپیوتر برای Gemini</div><div class="cap center" style="margin:6px 0 12px">فقط وقتی کار Gemini از طریق کامپیوتر انجام شود. «auto» یعنی پروکسی ویندوز. یا مثلاً <span class="ltr">socks5://127.0.0.1:10808</span></div>
       <input class="field ltr" id="pIn" style="text-align:left"><button class="cta" id="pOk" style="margin-top:12px">ذخیره</button>`);
     ov.querySelector('#pIn').value = settings ? settings.proxy || 'auto' : 'auto';
-    ov.querySelector('#pOk').onclick = () => { ov.remove(); save({proxy: ov.querySelector('#pIn').value.trim() || 'auto'}); }; };
-  $('#sTest').onclick = async () => { if (!need()) return; toast('در حال تست…'); try{ const r = await api('/api/ai-test', {}, undefined, 70000); toast('✓ Gemini: ' + r.reply); }catch(e){ toast(e.message, true); } };
-  $('#sAuto').onclick = () => { if (need()) save({autoAI: !(settings && settings.autoAI)}); };
-  $('#sPrev').onclick = () => { opts.preview = !opts.preview; LS.set('opts', opts); render(); };
-  $('#sTheme').querySelectorAll('button').forEach(b => b.onclick = () => setTheme(b.dataset.th));
-  $('#sCats').onclick = () => { if (!need()) return;
-    const draw = ov => { ov.querySelector('#cl').innerHTML = cats.map((c, i) => `<div class="lrow">${catOrb(c,34,'30%')}<span style="flex:1;font-size:15.5px">${esc(c)}</span><button data-ci="${i}" style="color:#FF453A">${I('trash',18)}</button></div>`).join('');
-      ov.querySelectorAll('[data-ci]').forEach(b => b.onclick = async () => { if (cats.length < 2) return toast('حداقل یک دسته لازم است', true); await save({categories: cats.filter((_, i) => i !== +b.dataset.ci)}); draw(ov); }); };
-    const ov = sheet(`<div class="tt center" style="margin-bottom:12px">دسته‌ها</div><div class="panel" style="padding:2px 16px" id="cl"></div>
-      <div class="row" style="margin-top:12px"><input class="field" id="cIn" placeholder="دسته‌ی جدید"><button class="chip on lg" id="cAdd" style="height:52px">افزودن</button></div>`);
-    draw(ov);
-    ov.querySelector('#cAdd').onclick = async () => { const v = ov.querySelector('#cIn').value.trim(); if (!v) return; ov.querySelector('#cIn').value = ''; await save({categories: [...cats, v]}); draw(ov); }; };
-  $('#sPC').onclick = () => showConnect();
-  $('#sExport').onclick = () => { if (need()) window.open(PC + '/api/export?k=' + encodeURIComponent(K), '_blank'); };
+    ov.querySelector('#pOk').onclick = async () => { ov.remove(); await pcSave({proxy: ov.querySelector('#pIn').value.trim() || 'auto'}); render(); toast('✓ ذخیره شد'); };
+  };
+  $('#sExport').onclick = () => saveFile(new File([JSON.stringify(notes.map(({sync, ...n}) => n), null, 2)],
+    'carizma-notes-' + new Date().toISOString().slice(0, 10) + '.json', {type: 'application/json'}));
 };
 
 // tapping anywhere outside a text box closes the keyboard
@@ -1023,6 +1228,7 @@ document.addEventListener('touchstart', e => {
 // =====================================================================  start
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if ((!K || !PC) && !LS.get('skip', false)) showConnect(); else render();
+if (AI.key) notes.filter(n => n.ai === 'pending' && n.sync).forEach(n => classifyLocal(n.id));
 ping().then(() => { if (online){ refreshNotes(); loadOutbox(); } });
 </script>
 </body>
