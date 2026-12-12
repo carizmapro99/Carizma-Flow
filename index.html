@@ -91,7 +91,7 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 @keyframes sp{to{transform:rotate(360deg)}}
 /* ---------- layout ---------- */
 #app{position:absolute;inset:0;z-index:2}
-.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 20px calc(var(--sb) + 120px);display:none}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 20px calc(var(--sb) + 120px);display:none}
 .view.show{display:block}
 .view.sub{z-index:4;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px;gap:10px}
@@ -174,7 +174,7 @@ textarea.field{resize:vertical;line-height:1.8}
 @keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
 @keyframes vback{from{opacity:0;transform:translateX(40px)}}
 .view.in-tab .note,.view.in-fwd .note,.view.in-back .note,.view.in-tab .fcard,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
-.view.in-tab .stack .tile,.view.in-fwd .stack .tile,.view.in-tab .car .tile,.view.in-back .car .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
+.view.in-tab .stack .tile,.view.in-fwd .stack .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes fadein{from{opacity:0}}
 .ov.out{animation:fo .28s var(--ease) forwards;pointer-events:none}
@@ -188,10 +188,12 @@ textarea.field{resize:vertical;line-height:1.8}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 
-/* category carousel */
-.car{position:relative;height:300px;margin-top:6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.car .tile{left:50%;top:8px;margin-left:-96px;will-change:transform,opacity}
-.car.snap .tile{transition:transform .6s var(--spring),opacity .45s var(--ease),filter .45s var(--ease)}
+/* category carousel: positions are set every frame from JS (no CSS transitions to fight the finger) */
+:root[data-theme=dark]{--card:#19191b}:root[data-theme=light]{--card:#f6f6f9}
+.car{position:relative;height:306px;margin:6px -20px 0;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.car .tile{left:50%;top:10px;margin-left:-96px;will-change:transform,opacity;backface-visibility:hidden;background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.view.ghost{pointer-events:none}
+.view.paging{will-change:transform;animation:none!important}
 .dots{display:flex;justify-content:center;gap:6px;height:8px;margin-top:2px}
 .dots i{width:6px;height:6px;border-radius:3px;background:var(--dim);opacity:.6;transition:width .4s var(--spring),background-color .3s,opacity .3s}
 .dots i.on{width:18px;background:var(--txt);opacity:1}
@@ -209,7 +211,7 @@ textarea.field{resize:vertical;line-height:1.8}
 @keyframes flash{0%{background:rgba(52,199,89,.14)}100%{background:transparent}}
 /* nav drag */
 .nav{touch-action:none}
-.nav.drag .nav-ind{transition:transform .08s linear}
+.nav.drag .nav-ind{transition:none}
 /* slider */
 .range{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin-top:4px;--p:50%}
 .range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--txt) var(--p),var(--sep) var(--p))}
@@ -225,6 +227,7 @@ textarea.field{resize:vertical;line-height:1.8}
 .acts .del{color:#FF453A}
 .ntext.swap{animation:swapin .45s var(--ease)}
 @keyframes swapin{from{opacity:0;transform:translateY(8px)}}
+.acts button.off{opacity:.35}
 
 /* iOS home-screen: size from the top with the real screen height */
 html.sa,html.sa body{height:var(--H)}
@@ -362,7 +365,7 @@ function keepURL(){
 }
 keepURL();
 
-const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3}, LS.get('opts', {}));
+const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3}, LS.get('opts', {}));
 let notes = LS.get('notes', []);
 let dels = LS.get('dels', []);    // ids deleted on the phone that the PC still has
 (() => {                           // notes left in the old "queue" join the new sync model
@@ -513,27 +516,72 @@ function goTab(t){
   if (tab !== t || stack.length){ stack = []; tab = t; render(); }
   if (tab === 'notes') sync(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings();   // each only re-draws if something changed
 }
-let navDragged = false;
-function navDrag(nav){                 // slide a finger along the bar: the pill follows it and lands on the nearest tab
-  let sx = 0, rect = null, on = false, f = 0;
+// spring: moves a value to its target frame by frame (starting with the finger's speed)
+function spring(from, to, v0, step, done, k = 190, c = 25){
+  let x = from, v = v0, last = performance.now(), id;
+  const tick = t => {
+    const dt = Math.min(.032, Math.max(.001, (t - last) / 1000)); last = t;
+    v += (-k * (x - to) - c * v) * dt; x += v * dt;
+    if (Math.abs(x - to) < .0008 && Math.abs(v) < .01){ step(to); done && done(); return; }
+    step(x); id = requestAnimationFrame(tick);
+  };
+  id = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(id);
+}
+let navDragged = false, skipAnim = false;
+function navDrag(nav){                 // finger on the bar: the pill AND the pages follow it 1:1
+  let sx = 0, rect = null, on = false, f = 0, start = 0, pages = null, stop = null, samples = [];
   const ind = nav.querySelector('.nav-ind'), btns = [...nav.querySelectorAll('button')];
-  const move = e => {
-    if (!on){ if (Math.abs(e.clientX - sx) < 8) return; on = true; nav.classList.add('drag'); }
-    const w = (rect.width - 10) / TABS.length;
-    f = Math.max(0, Math.min(TABS.length - 1, (rect.right - 5 - e.clientX) / w - .5));
+  const place = () => {
     ind.style.transform = `translateX(${-f * 100}%)`;
     btns.forEach((b, i) => b.classList.toggle('act', i === Math.round(f)));
+    const W = innerWidth;
+    if (pages) pages.forEach((el, i) => {
+      const x = (f - i) * W;                     // the tab to the left of the bar sits to the left of the screen
+      el.style.visibility = Math.abs(f - i) >= 1 ? 'hidden' : '';
+      el.style.transform = `translate3d(${x}px,0,0)`;
+    });
+  };
+  const buildPages = () => {
+    pages = new Map();
+    const live = $('#view'); live.classList.add('paging'); pages.set(start, live);
+    TABS.forEach(([name], i) => {
+      if (i === start) return;
+      const sec = document.createElement('section');
+      sec.className = 'view show ghost paging'; sec.innerHTML = V[name]();
+      sec.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      $('#app').appendChild(sec); pages.set(i, sec);
+      if (name === 'type'){ const t = sec.querySelector('textarea'); if (t) t.value = LS.get('draft', ''); }
+      const car = sec.querySelector('.car'); if (car) layoutCar(car, carPos);
+    });
+  };
+  const finish = t => {
+    pages.forEach((el, i) => { if (i !== start) el.remove(); });
+    const live = pages.get(start); live.classList.remove('paging'); live.style.transform = ''; live.style.visibility = '';
+    pages = null; nav.classList.remove('drag');
+    if (t === start){ renderNav(); return; }
+    skipAnim = true; goTab(TABS[t][0]);
+  };
+  const move = e => {
+    if (!on){ if (Math.abs(e.clientX - sx) < 8) return; on = true; nav.classList.add('drag'); buildPages(); }
+    const w = (rect.width - 10) / TABS.length;
+    f = Math.max(0, Math.min(TABS.length - 1, (rect.right - 5 - e.clientX) / w - .5));
+    samples.push([f, performance.now()]); if (samples.length > 5) samples.shift();
+    place();
   };
   const up = () => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (!on) return;
-    nav.classList.remove('drag'); navDragged = true; setTimeout(() => navDragged = false, 60);
-    const t = TABS[Math.round(f)][0];
-    if (t === tab && !stack.length) renderNav(); else goTab(t);
+    navDragged = true; setTimeout(() => navDragged = false, 60);
+    const [f0, t0] = samples[0], [f1, t1] = samples[samples.length - 1];
+    const v = (f1 - f0) / Math.max(1, t1 - t0) * 1000;          // tabs per second
+    const t = Math.max(0, Math.min(TABS.length - 1, Math.round(f + v * .12)));
+    stop = spring(f, t, v, x => { f = x; place(); }, () => finish(t), 220, 30);
   };
   nav.addEventListener('pointerdown', e => {
-    if (stack.length) return;
+    if (stack.length || pages) return;
     sx = e.clientX; rect = nav.getBoundingClientRect(); on = false;
+    start = f = TABS.findIndex(t => t[0] === tab); samples = [[f, performance.now()]];
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
 }
@@ -542,7 +590,8 @@ function pop(){ stack.pop(); render(); }
 function render(){
   const cur = stack.length ? stack[stack.length - 1] : {name: tab};
   const key = cur.name + ':' + (cur.arg ?? '') + ':' + stack.length;
-  const anim = key === lastKey ? '' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
+  const anim = skipAnim || key === lastKey ? '' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
+  skipAnim = false;
   lastKey = key; lastDepth = stack.length;
   let cls = anim, delay = '';
   if (anim){ lastAnim = anim; animAt = performance.now(); }
@@ -651,7 +700,7 @@ V.type = () => `
       <div class="tools"><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button></div>
       <span class="cap" id="cnt" style="flex:1;text-align:center;white-space:nowrap;overflow:hidden"></span>
       <button class="rb lg keep" data-act="save" style="width:44px;height:44px" aria-label="فقط ذخیره">${I('bookmark',18)}</button>
-      <button class="rb lg keep" data-act="enter" style="width:44px;height:44px" aria-label="ارسال و Enter">${I('enter',19)}</button>
+      <button class="rb lg keep" data-act="polish" style="width:44px;height:44px" aria-label="فقط روان کن">${I('sparkles',19)}</button>
       <button class="send keep" data-act="send" aria-label="ارسال">${I('send',23,'currentColor',0,'currentColor')}</button>
     </div>
   </div>
@@ -665,7 +714,7 @@ function chipsHTML(small){
 AFTER.type = (_, keep) => {
   const ta = $('#t');
   ta.value = keep ? keep.v : LS.get('draft', '');
-  cnt();
+  cnt(); liveWords = words(ta.value);
   ta.addEventListener('input', () => { LS.set('draft', ta.value); cnt(); liveSched(); });
   ta.addEventListener('paste', e => {
     const seg = (e.clipboardData || window.clipboardData)?.getData('text') || '';
@@ -753,9 +802,16 @@ const cnt = (state) => {
     : ta.value ? fa([...ta.value].length) + ' کاراکتر' : '';
   if (state === 'done') setTimeout(() => { const x = $('#cnt'); if (x && x.classList.contains('ok')) cnt(); }, 1800);
 };
-let liveT, liveSeq = 0, cleanText = null;     // cleanText: text that is already spell-checked
+let liveT, liveSeq = 0, cleanText = null, liveWords = 0;     // cleanText: text that is already spell-checked
+const words = t => (String(t).trim().match(/\S+/g) || []).length;
 const liveOn = () => (opts.live === 'smart' || opts.live === 'always') && (opts.spell || opts.fluent) && (AI.key || online);
-function liveSched(){ clearTimeout(liveT); liveSeq++; if (liveOn()) liveT = setTimeout(liveRun, 1300); }
+function liveSched(){                           // only after every N new words, not on each keystroke
+  clearTimeout(liveT);
+  const ta = $('#t'); if (!ta || !liveOn()) return;
+  if (!ta.value.trim()){ liveWords = 0; return; }
+  if (Math.abs(words(ta.value) - liveWords) < (opts.every || 3)) return;
+  liveT = setTimeout(liveRun, /[\s.,!?،؛؟]$/.test(ta.value) ? 250 : 900);
+}
 function putText(ta, from, to){                 // swap text in the box without losing the caret
   const atEnd = ta.selectionStart === ta.value.length;
   const pos = ta.selectionStart;
@@ -768,13 +824,14 @@ function putText(ta, from, to){                 // swap text in the box without 
 async function liveRun(){
   const ta = $('#t'); if (!ta) return;
   const src = ta.value; if (!src.trim() || src === cleanText) return;
-  const seq = ++liveSeq; cnt('busy');
+  const seq = ++liveSeq; cnt('busy'); liveWords = words(src);
   let out;
   try{ out = await aiFix(src, true, false); }catch(e){ if (seq === liveSeq) cnt(); return; }
   const now = $('#t');
-  if (seq !== liveSeq || !now || now.value !== src){ return; }      // still typing: try again after the next pause
-  cleanText = out;
-  if (out !== src){ putText(now, src, out); cnt('done'); } else cnt();
+  if (seq !== liveSeq || !now || !now.value.startsWith(src)){ if (seq === liveSeq) cnt(); return; }   // edited in the middle meanwhile: skip
+  const to = out + now.value.slice(src.length);                                  // keep whatever was typed after it
+  cleanText = now.value === src ? out : null; liveWords = words(to);
+  if (out !== src){ putText(now, now.value, to); cnt('done'); } else cnt();
 }
 async function pastedFix(seg){                   // pasted text is complete, so it can be fixed (and polished) right away
   if (opts.live === 'off' || !(opts.spell || opts.fluent) || !(AI.key || online) || !seg.trim()) return;
@@ -782,11 +839,50 @@ async function pastedFix(seg){                   // pasted text is complete, so 
   const seq = ++liveSeq; cnt('busy');
   let out;
   try{ out = await aiFix(seg, opts.spell, opts.fluent); }catch(e){ if (seq === liveSeq){ cnt(); toast(e.message, true); } return; }
-  const ta = $('#t'); if (!ta || seq !== liveSeq) return;
+  const ta = $('#t'); if (!ta) return;
   const i = ta.value.lastIndexOf(seg); if (i < 0) return;
   const to = ta.value.slice(0, i) + out + ta.value.slice(i + seg.length);
-  cleanText = opts.fluent ? null : to;
+  cleanText = opts.fluent ? null : to; liveWords = words(to);
   if (out !== seg){ putText(ta, ta.value, to); cnt('done'); } else cnt();
+}
+
+// ---------- "just polish it": fluent version to copy, without saving or sending
+async function polish(){
+  const ta = $('#t'); const src = ta.value;
+  if (!src.trim()) return toast('چیزی ننوشتی', true);
+  ta.blur(); clearTimeout(liveT);
+  let lvl = opts.level || 3, out = null, tr = null, showT = false;
+  const ov = sheet(`<div class="tt center">متن روان‌شده</div><div class="cap center" style="margin-top:4px">درجه‌ی روانی: <b id="pLvl" class="lvl" style="color:var(--txt)"></b></div>
+    <div class="panel" style="margin-top:12px;padding:14px 16px;max-height:46vh;overflow:auto"><div id="pBadge"></div><div id="pOut" class="ntext" dir="auto" style="font-size:15.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text"></div></div>
+    <div class="acts" style="grid-template-columns:repeat(4,1fr)">
+      <button id="pCopy"><span class="rb lg">${I('copy',19)}</span>کپی</button>
+      <button id="pMore"><span class="rb lg">${I('sparkles',19)}</span>روان‌تر</button>
+      <button id="pTr"><span class="rb lg">${I('translate',19)}</span><span>ترجمه</span></button>
+      <button id="pUse"><span class="rb lg">${I('check',19)}</span>جای متن</button></div>`);
+  const q = x => ov.querySelector(x);
+  const show = () => {
+    q('#pOut').textContent = showT ? tr.text : out;
+    q('#pBadge').innerHTML = showT ? `<span class="badge" style="margin-bottom:6px"><b>${I('translate',12,'currentColor',2)} ${tr.to === 'fa' ? 'ترجمه‌ی فارسی' : 'ترجمه‌ی انگلیسی'}</b></span>` : '';
+    q('#pTr').innerHTML = `<span class="rb lg">${I(showT ? 'undo' : 'translate',19)}</span>${showT ? 'اورجینال' : 'ترجمه'}`;
+    q('#pMore').classList.toggle('off', lvl >= 5);
+    const o = q('#pOut'); o.classList.remove('swap'); void o.offsetWidth; o.classList.add('swap');
+  };
+  const run = async () => {
+    const l = q('#pLvl'); l.textContent = LEVELS[lvl][0]; bump(l);
+    q('#pOut').innerHTML = '<span class="spin" style="width:13px;height:13px"></span> در حال روان‌سازی…';
+    try{ out = await aiFix(src, true, true, lvl); tr = null; showT = false; show(); }
+    catch(e){ out = null; q('#pOut').textContent = e.message; }
+  };
+  run();
+  q('#pCopy').onclick = async () => { if (!out) return; try{ await navigator.clipboard.writeText(showT ? tr.text : out); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
+  q('#pMore').onclick = () => { if (!out) return; if (lvl >= 5) return toast('این بیشترین درجه‌ی روانی است'); lvl++; run(); };
+  q('#pTr').onclick = async () => {
+    if (!out) return;
+    if (showT){ showT = false; return show(); }
+    if (!tr){ q('#pTr .rb').innerHTML = '<span class="spin"></span>'; try{ tr = await translate(out); }catch(e){ show(); return toast(e.message, true); } }
+    showT = true; show();
+  };
+  q('#pUse').onclick = () => { if (!out) return; const t = showT ? tr.text : out; ov.remove(); const x = $('#t'); if (x){ putText(x, x.value, t); cleanText = t; liveWords = words(t); cnt('done'); } };
 }
 
 // word diff for the review card
@@ -849,6 +945,7 @@ function review(original, fixed, error){
 let busy = false;
 async function doAction(kind, btn){
   if (busy) return;
+  if (kind === 'polish') return polish();
   const ta = $('#t'); let text = ta.value;
   if (!text.trim()) return toast('چیزی ننوشتی', true);
   const sendIt = kind === 'send' || kind === 'enter';
@@ -890,15 +987,26 @@ const LEVELS = [null,
   ['متعادل', 'Make it more fluent, clear and complete while keeping the author\'s meaning, intent and tone. You may finish a half-written sentence or smooth awkward grammar. Keep roughly the same length.'],
   ['روان‌تر', 'Rewrite freely where it helps: restructure sentences and choose better words so the meaning comes across clearly and naturally. The length may change a little.'],
   ['بازنویسی کامل', 'Rewrite it into the clearest, most natural and expressive version that best conveys what the author means, even if few of the original words remain.']];
-const fluentPrompt = () => `You polish text typed on a phone by a Persian-speaking content creator.
-${LEVELS[opts.level || 3][1]}
+const fluentPrompt = (lvl) => `You polish text typed on a phone by a Persian-speaking content creator.
+${LEVELS[lvl || opts.level || 3][1]}
 Keep the author's language (Persian stays Persian, English stays English). Fix spelling and half-spaces (نیم‌فاصله) too. Do not add new facts, ideas or claims the author did not imply.
 If the text is a prompt for an AI image/video/text tool, keep it a prompt in the same language and only make it clearer and more precise.
 Keep links, code, names and emojis untouched. Keep line breaks where they make sense.
 Return JSON: {"text": "<improved text>"}`;
-const TRANSLATE = `Translate the user's text. If it is mainly Persian, translate it into natural, fluent English; otherwise translate it into natural, fluent Persian.
-Keep the meaning, tone, formatting, line breaks, emojis, links, code and names. If the text is a prompt for an AI image/video tool, keep it a usable prompt.
-Return JSON: {"text": "<translation>"}`;
+const TRANSLATE = {
+  fa: `Translate the user's text into natural, fluent Persian. The text may mix Persian and English: every English (or other non-Persian) part must be translated into Persian, and the parts that are already Persian stay as they are. The result is entirely in Persian.
+Keep the meaning, tone, formatting, line breaks and emojis. Keep links, code and proper names (people, brands, apps, model names) unchanged.
+Return JSON: {"text": "<translation>"}`,
+  en: `Translate the user's Persian text into natural, fluent English.
+Keep the meaning, tone, formatting, line breaks and emojis. Keep links, code and proper names unchanged. If the text is a prompt for an AI image/video tool, keep it a usable prompt.
+Return JSON: {"text": "<translation>"}`};
+// which way to translate: any real English in the text means "make it all Persian"; only a purely Persian text goes to English
+function trTarget(t){
+  const s = String(t).replace(/https?:\/\/\S+/g, ' ').replace(/`[^`]*`/g, ' ');
+  const lat = (s.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length, fa = (s.match(/[؀-ۿ]+/g) || []).length;
+  return lat >= 6 || lat > fa * .25 ? 'fa' : 'en';
+}
+async function translate(text){ const to = trTarget(text); const r = await askAI(TRANSLATE[to], text); return {to, text: String(r.text || '').trim() || text}; }
 const CLASSIFY_PROMPT = `You organise the saved notes of a Persian-speaking Instagram content creator (AI-generated reels, prompts for image/video models, scripts, ideas, links, code, tasks, personal notes).
 Given one note, return JSON exactly like:
 {"category": "...", "title": "...", "summary": "..."}
@@ -938,8 +1046,8 @@ async function askAI(system, user){             // the phone's own key first; ot
   }
   throw new Error('کلید Gemini را در تنظیمات وارد کن');
 }
-async function aiFix(text, spelling, fluent){
-  const r = await askAI(fluent ? fluentPrompt() : FIX_SPELL, text);
+async function aiFix(text, spelling, fluent, lvl){
+  const r = await askAI(fluent ? fluentPrompt(lvl) : FIX_SPELL, text);
   return String(r.text || '').trim() ? r.text : text;
 }
 async function aiTest(){
@@ -1042,48 +1150,78 @@ V.notes = () => {
   <div class="car" id="car">${cc.map(([c], i) => { const [p, ic] = catStyle(c); return tileCard(p, ic, esc(c), sub(c), {w:192,h:250,inner:162,os:94,attr:`data-ci="${i}" data-c="${esc(c)}"`}); }).join('')}</div>
   <div class="dots" id="dots">${cc.length > 1 && cc.length <= 14 ? cc.map(() => '<i></i>').join('') : ''}</div>
   <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px"><span class="badge"><b>${fa(notes.length)}</b>یادداشت</span>
-    <button class="chip lg" id="nList" style="height:32px;font-size:12.5px;padding:0 12px">${I('list',15)} همه‌ی دسته‌ها</button></div>
-  <div class="h1 center" style="font-size:28px;margin-top:8px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
+    <button class="rb lg" id="nList" style="width:38px;height:38px" aria-label="همه‌ی دسته‌ها">${I('list',17)}</button></div>
+  <div class="h1 center" style="font-size:28px;margin-top:30px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
   ${unsynced() ? `<div class="cap center" style="margin-top:12px">${fa(unsynced())} تغییر هنوز به کامپیوتر نرسیده؛ با وصل شدن خودکار همگام می‌شود.</div>` : ''}
   ` : `<div class="empty" style="margin-top:60px">${orb('violet',90,'sparkles')}<div style="margin-top:24px" class="h2">هنوز یادداشتی نداری</div>
      <div style="margin-top:6px">در صفحه‌ی تایپ دکمه‌ی ذخیره ${I('bookmark',14)} را بزن، یا «ذخیره هم بشه» را روشن کن.</div></div>`}`;
 };
-let carPos = 0;
-function carousel(){                    // swipe the category cards; the side cards slide in to the middle
-  const car = $('#car'); if (!car) return;
-  const cards = [...car.querySelectorAll('.tile')], dots = [...document.querySelectorAll('#dots i')], n = cards.length, W = 150;
-  let pos = Math.max(0, Math.min(n - 1, Math.round(carPos)));
-  const layout = () => {
-    cards.forEach((el, i) => {
-      const d = i - pos, a = Math.abs(d), c = Math.min(a, 1.5);
-      el.style.transform = `translateX(${-d * W}px) translateY(${c * 26}px) rotate(${d * 8}deg) scale(${1 - c * .15})`;
-      el.style.opacity = a > 2.4 ? 0 : 1 - Math.min(a, 2) * .32;
-      el.style.filter = a < .04 ? 'none' : `blur(${(Math.min(a, 1) * 1.6).toFixed(2)}px)`;
-      el.style.zIndex = String(100 - Math.round(a * 10));
-      el.style.visibility = a > 2.6 ? 'hidden' : '';
-    });
-    const r = Math.round(pos); dots.forEach((x, i) => x.classList.toggle('on', i === r));
-  };
-  const snapTo = i => { pos = carPos = Math.max(0, Math.min(n - 1, i)); car.classList.add('snap'); layout(); };
-  layout(); requestAnimationFrame(() => car.classList.add('snap'));
-  let sx = 0, sy = 0, start = 0, drag = false, decided = false, moved = false, lx = 0, lt = 0, vx = 0;
-  car.addEventListener('pointerdown', e => { sx = lx = e.clientX; sy = e.clientY; start = pos; drag = decided = moved = false; lt = performance.now(); vx = 0; });
-  car.addEventListener('pointermove', e => {
-    if (!e.buttons && e.pointerType === 'mouse') return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!decided){ if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return; decided = true; drag = Math.abs(dx) > Math.abs(dy); if (drag){ car.classList.remove('snap'); car.setPointerCapture?.(e.pointerId); } }
-    if (!drag) return;
-    moved = true;
-    const t = performance.now(); vx = (e.clientX - lx) / Math.max(1, t - lt); lx = e.clientX; lt = t;
-    let p = start + dx / W;                                     // dragging right brings the next card (on the left) in
-    if (p < 0) p *= .3; if (p > n - 1) p = n - 1 + (p - (n - 1)) * .3;
-    pos = p; layout();
+let carPos = 0;                        // index of the card in the middle
+function layoutCar(car, pos){           // the cards sit on a ring: there is always a card on both sides
+  const cards = [...car.querySelectorAll('.tile')], n = cards.length, W = 150, ring = n >= 3;
+  cards.forEach((el, i) => {
+    let d = i - pos;
+    if (ring){ d = ((d % n) + n) % n; if (d > n / 2) d -= n; }
+    const a = Math.abs(d), c = Math.min(a, 1.5);
+    let op = 1 - Math.min(a, 2) * .3;
+    if (ring) op *= Math.max(0, Math.min(1, (n / 2 - a) / .6));   // the card crossing to the other side fades out first
+    if (a > 2.4) op = 0;
+    el.style.transform = `translate3d(${(-d * W).toFixed(2)}px,${(c * 26).toFixed(2)}px,0) rotate(${(d * 8).toFixed(2)}deg) scale(${(1 - c * .15).toFixed(4)})`;
+    el.style.opacity = op.toFixed(3);
+    el.style.zIndex = String(100 - Math.round(a * 10));
+    el.style.visibility = op < .02 ? 'hidden' : '';
   });
-  const end = () => { if (drag){ snapTo(Math.round(pos + vx * 160 / W)); drag = false; } };
-  car.addEventListener('pointerup', end); car.addEventListener('pointercancel', end);
+  const dots = car.nextElementSibling && car.nextElementSibling.classList.contains('dots') ? [...car.nextElementSibling.children] : [];
+  const r = ((Math.round(pos) % n) + n) % n;
+  dots.forEach((x, i) => x.classList.toggle('on', i === r));
+}
+function carousel(){
+  const car = $('#car'); if (!car) return;
+  const cards = [...car.querySelectorAll('.tile')], n = cards.length, W = 150, ring = n >= 3;
+  let pos = carPos, stop = null;
+  const set = p => { pos = p; layoutCar(car, p); };
+  const wrapD = d => { if (!ring) return d; d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
+  const go = (t, v = 0) => {
+    if (!ring) t = Math.max(0, Math.min(n - 1, t));
+    stop && stop();
+    stop = spring(pos, t, v, set, () => { carPos = ring ? ((t % n) + n) % n : t; set(carPos); }, 170, 23);
+  };
+  set(pos);
+  if (n < 2) return cards.forEach(el => el.onclick = () => push('cat', el.dataset.c));
+  let sx = 0, sy = 0, start = 0, drag = false, decided = false, moved = false, samples = [];
+  const down = (x, y) => { stop && stop(); sx = x; sy = y; start = pos; drag = decided = moved = false; samples = [[x, performance.now()]]; };
+  const move = (x, y, e) => {
+    const dx = x - sx, dy = y - sy;
+    if (!decided){ if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; decided = true; drag = Math.abs(dx) > Math.abs(dy); }
+    if (!drag) return;
+    if (e && e.cancelable) e.preventDefault();                 // a sideways swipe never scrolls the page
+    moved = true;
+    let p = start + dx / W;                                     // dragging right brings the next card (from the left) in
+    if (!ring){ if (p < 0) p *= .3; if (p > n - 1) p = n - 1 + (p - (n - 1)) * .3; }
+    set(p);
+    samples.push([x, performance.now()]); if (samples.length > 5) samples.shift();
+  };
+  const up = () => {
+    if (!drag){ if (decided === false) return; return; }
+    drag = false;
+    const [x0, t0] = samples[0], [x1, t1] = samples[samples.length - 1];
+    const v = performance.now() - t1 > 80 ? 0 : (x1 - x0) / Math.max(1, t1 - t0) / W * 1000;   // cards per second
+    go(Math.round(pos + Math.max(-.6, Math.min(.6, v * .1))), v);   // a flick moves at most one card past where the finger let go
+  };
+  if ('ontouchstart' in window){
+    car.addEventListener('touchstart', e => down(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+    car.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), {passive:false});
+    car.addEventListener('touchend', up); car.addEventListener('touchcancel', up);
+  } else {
+    const mm = e => move(e.clientX, e.clientY, e);
+    const mu = () => { removeEventListener('pointermove', mm); removeEventListener('pointerup', mu); up(); };
+    car.addEventListener('pointerdown', e => { down(e.clientX, e.clientY); addEventListener('pointermove', mm); addEventListener('pointerup', mu); });
+  }
   cards.forEach((el, i) => el.addEventListener('click', () => {
     if (moved){ moved = false; return; }
-    if (i === Math.round(pos)){ carPos = i; push('cat', el.dataset.c); } else snapTo(i);
+    const d = wrapD(i - pos);
+    if (Math.abs(d) < .3){ carPos = ring ? ((Math.round(pos) % n) + n) % n : Math.round(pos); push('cat', el.dataset.c); }
+    else go(Math.round(pos + d));
   }));
 }
 AFTER.notes = () => {
@@ -1126,11 +1264,10 @@ V.cat = c => {
   const list = notes.filter(n => catOf(n) === c);
   const last = list.reduce((a, n) => n.created > a ? n.created : a, '');
   return `
-  <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">${esc(c)}</span><button class="rb lg" id="cSearch">${I('search',21)}</button></div>
+  <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">${esc(c)}</span><div class="row" style="gap:8px"><button class="rb lg" id="cNew" aria-label="یادداشت جدید">${I('plus',21,'currentColor',2)}</button><button class="rb lg" id="cSearch">${I('search',21)}</button></div></div>
   <div class="panel card" style="margin-top:8px;display:flex;gap:14px;align-items:center">
     <div class="inner" style="width:96px;height:96px;flex-shrink:0">${catOrb(c, 58)}</div>
-    <div><div class="h2" style="font-size:20px">${esc(c)}</div><div class="cap" style="margin-top:3px;font-size:13px">${fa(list.length)} یادداشت${last ? '، آخرین: ' + dayShort(last) + ' ' + fmtTime(last) : ''}</div>
-      <button class="chip on lg" id="cNew" style="height:30px;font-size:12px;margin-top:8px">${I('plus',13,'currentColor',2.4)} یادداشت جدید</button></div>
+    <div><div class="h2" style="font-size:20px">${esc(c)}</div><div class="cap" style="margin-top:3px;font-size:13px">${fa(list.length)} یادداشت${last ? '، آخرین: ' + dayShort(last) + ' ' + fmtTime(last) : ''}</div></div>
   </div>
   ${list.length ? grouped(list) : '<div class="empty">این دسته خالی است.</div>'}`;
 };
@@ -1155,18 +1292,19 @@ AFTER.search = () => {
 };
 
 // ---------- note detail
-const TR = LS.get('tr', {});        // id -> {src, text}
+const TR = LS.get('tr2', {});       // id -> {src, text, to}
 const showTr = {};
-const shown = n => showTr[n.id] && TR[n.id] && TR[n.id].src === n.text ? TR[n.id].text : n.text;
+const trOf = n => TR[n.id] && TR[n.id].src === n.text ? TR[n.id] : null;
+const shown = n => showTr[n.id] && trOf(n) ? trOf(n).text : n.text;
 async function toggleTr(n){
   if (showTr[n.id]){ showTr[n.id] = false; render(); $('#nText').classList.add('swap'); return; }
-  if (!(TR[n.id] && TR[n.id].src === n.text)){
+  if (!trOf(n)){
     const b = $('#nTr .rb'); b.innerHTML = '<span class="spin"></span>';
     try{
-      const r = await askAI(TRANSLATE, n.text);
-      TR[n.id] = {src: n.text, text: String(r.text || '').trim() || n.text};
+      const r = await translate(n.text);
+      TR[n.id] = {src: n.text, text: r.text, to: r.to};
       for (const k of Object.keys(TR)) if (!notes.some(x => x.id === k)) delete TR[k];
-      LS.set('tr', TR);
+      LS.set('tr2', TR);
     }catch(e){ b.innerHTML = I('translate', 19); return toast(e.message, true); }
   }
   showTr[n.id] = true; render(); const t = $('#nText'); if (t) t.classList.add('swap');
@@ -1183,7 +1321,7 @@ V.note = id => {
   <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
-    ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + ' ترجمه</b></span>' : ''}
+    ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + (trOf(n).to === 'fa' ? ' ترجمه‌ی فارسی' : ' ترجمه‌ی انگلیسی') + '</b></span>' : ''}
     <div class="ntext" id="nText" dir="auto" style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text">${esc(shown(n))}</div>
   </div>
   <button class="cta" id="nSend" style="margin-top:14px">ارسال به کامپیوتر ${I('chevl',20,'currentColor',2.4)}</button>
@@ -1391,6 +1529,7 @@ V.set = () => {
     <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">دسته‌بندی و تیتر خودکار</div><div class="cap">برای هر یادداشت ذخیره‌شده</div></div><button class="sw ${AI.auto ? 'on' : ''}" id="sAuto"></button></div>
     <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">پیش‌نمایش اصلاح</div><div class="cap">قبل از ارسال نشانم بده</div></div><button class="sw ${opts.preview ? 'on' : ''}" id="sPrev"></button></div>
     ${row('sLive','bolt','اصلاح لحظه‌ای', (LIVE.find(x => x[0] === opts.live) || LIVE[2])[1])}
+    ${row('sEvery','spell','اصلاح لحظه‌ای بعد از', fa(opts.every || 3) + ' کلمه')}
     ${row('sCats','folder','دسته‌ها', fa(cats.length))}
   </div>
   <div class="panel" style="margin-top:10px;padding:14px 16px 10px">
@@ -1407,7 +1546,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۰${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۱${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   const pcSave = body => online ? api('/api/settings', body).then(x => { settings = x; }).catch(() => {}) : Promise.resolve();
@@ -1439,6 +1578,14 @@ AFTER.set = () => {
     const ov = sheet(`<div class="tt center">اصلاح لحظه‌ای</div><div class="cap center" style="margin:6px 0 12px">وقتی «املا» یا «روان‌سازی» روشن است</div>
       <div class="panel" style="padding:2px 16px">${LIVE.map(([k, t, d]) => `<button class="lrow" data-l="${k}" style="width:100%;text-align:right"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">${t}</div><div class="cap" style="line-height:1.8;margin-top:2px">${d}</div></div>${opts.live === k ? I('check',19) : ''}</button>`).join('')}</div>`);
     ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { opts.live = b.dataset.l; LS.set('opts', opts); ov.remove(); render(); toast('✓ ' + (LIVE.find(x => x[0] === opts.live) || [])[1]); });
+  };
+  $('#sEvery').onclick = () => {
+    const ov = sheet(`<div class="tt center">اصلاح لحظه‌ای بعد از…</div><div class="cap center" style="margin:6px 0 12px;line-height:1.9">املا بعد از این تعداد کلمه‌ی تازه بررسی می‌شود، نه با هر حرف و فاصله.</div>
+      <div class="panel" style="padding:2px 16px">${[3, 5, 10].map(k => `<button class="lrow" data-ev="${k}" style="width:100%;text-align:right"><span style="flex:1;font-size:15.5px;font-weight:600">${fa(k)} کلمه</span>${opts.every === k ? I('check',19) : ''}</button>`).join('')}</div>
+      <div class="lbl">مقدار دلخواه</div><div class="row"><input class="field ltr" id="evIn" inputmode="numeric" placeholder="${fa(opts.every || 3)}" style="text-align:center"><button class="chip on lg" id="evOk" style="height:52px">ثبت</button></div>`);
+    const set = v => { v = Math.max(1, Math.min(200, Math.round(+v))); if (!v) return; opts.every = v; LS.set('opts', opts); ov.remove(); render(); toast('✓ هر ' + fa(v) + ' کلمه'); };
+    ov.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => set(b.dataset.ev));
+    ov.querySelector('#evOk').onclick = () => set(faDigits(ov.querySelector('#evIn').value));
   };
   const lv = $('#sLevel');
   lv.oninput = () => {
