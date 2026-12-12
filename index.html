@@ -34,7 +34,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg0);color:var(--txt);font-family:FlowFa,-apple-system,BlinkMacSystemFont,FlowLat,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
-body{position:fixed;top:0;left:0;right:0;bottom:calc(0px - var(--gap,0px));overflow:hidden;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
+body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
 button,input,textarea,select{font-family:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 svg{display:block;flex-shrink:0}
@@ -99,18 +99,18 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 .row{display:flex;gap:10px}
 .center{text-align:center}
 /* tab bar */
-.nav{position:fixed;left:18px;right:94px;bottom:calc(env(safe-area-inset-bottom) + 14px - var(--gap,0px));height:64px;padding:5px;border-radius:32px;background:var(--nav);display:flex;z-index:20}
+.nav{position:fixed;left:18px;right:94px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:64px;padding:5px;border-radius:32px;background:var(--nav);display:flex;z-index:20}
 .nav button{flex:1;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);position:relative}
 .nav button.act{background:var(--navAct);color:var(--txt);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1px 1px var(--rim2)}
 .nav .bd{position:absolute;top:7px;left:calc(50% - 16px);min-width:8px;height:8px;border-radius:4px;background:#FF6FAE}
-.navs{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 14px - var(--gap,0px));width:64px;height:64px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:20;color:var(--txt)}
-.fade{position:fixed;left:0;right:0;bottom:calc(0px - var(--gap,0px));height:130px;background:linear-gradient(180deg,transparent,var(--bg0));opacity:.85;z-index:15;pointer-events:none}
+.navs{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:64px;height:64px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;z-index:20;color:var(--txt)}
+.fade{position:fixed;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,var(--bg0));opacity:.85;z-index:15;pointer-events:none}
 body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 /* composer */
 .comp{border-radius:30px;background:var(--comp);padding:16px 16px 12px}
 .comp textarea{width:100%;min-height:170px;max-height:42vh;border:0;outline:0;background:transparent;resize:none;font-size:17.5px;line-height:1.95;padding-left:40px;display:block}
 .expand{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);z-index:3}
-.comp.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px - var(--gap,0px));z-index:30;display:flex;flex-direction:column;padding-top:60px;background:var(--full)}
+.comp.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;display:flex;flex-direction:column;padding-top:60px;background:var(--full);margin:0!important}
 body.full .nav,body.full .navs,body.full .fade{display:none!important}
 .comp.full textarea{flex:1;max-height:none;padding-left:0}
 .comp .fchips{display:none;position:absolute;top:14px;right:16px;gap:6px}
@@ -124,7 +124,7 @@ body.full .nav,body.full .navs,body.full .fade{display:none!important}
 .tile{position:absolute;text-align:center}
 .tile .nm{font-size:15.5px;font-weight:650}
 /* sheets */
-.ov{position:fixed;top:0;left:0;right:0;bottom:calc(0px - var(--gap,0px));background:var(--ov);z-index:50;display:flex;align-items:flex-end;animation:fi .2s}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--ov);z-index:50;display:flex;align-items:flex-end;animation:fi .2s}
 .sheet{width:100%;max-height:92%;overflow-y:auto;border-radius:34px 34px 0 0;background:var(--sheet);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
   box-shadow:inset 0 1px 0 var(--rim2),0 -10px 40px rgba(0,0,0,.25);padding:8px 20px calc(env(safe-area-inset-bottom) + 20px);animation:su .28s cubic-bezier(.2,.9,.3,1)}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--dim);opacity:.6;margin:0 auto 12px}
@@ -147,6 +147,14 @@ textarea.field{resize:vertical;line-height:1.8}
 .fcard img.th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .small{height:36px;border-radius:18px;font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:8px}
 .xbtn{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+
+/* iOS home-screen: size from the top with the real screen height */
+html.sa,html.sa body{height:var(--H)}
+html.sa body{bottom:auto}
+html.sa .nav,html.sa .navs{bottom:auto;top:calc(var(--H) - env(safe-area-inset-bottom) - 78px)}
+html.sa .fade{bottom:auto;top:calc(var(--H) - 130px)}
+html.sa .ov{bottom:auto;height:var(--H)}
+html.sa .comp.full{bottom:auto;height:calc(var(--H) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
 </style>
 </head>
 <body>
@@ -331,19 +339,19 @@ function splitTitle(t){
   return `${esc(w.slice(0, k).join(' '))}<br><span class="lt">${esc(w.slice(k).join(' '))}</span>`;
 }
 
-// =====================================================================  iOS home-screen gap fix
-// In iOS standalone mode with a translucent status bar, the page can end short of the
-// screen bottom (by about the status-bar height). Measure it and push bottom bars down.
-function fixGap(){
-  let g = 0;
-  if (navigator.standalone){
-    const sh = innerHeight > innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    g = sh - innerHeight;
-    if (g < 0 || g > 100) g = 0;
-  }
-  document.documentElement.style.setProperty('--gap', g + 'px');
+// =====================================================================  iOS home-screen layout fix
+// iOS home-screen web apps with a translucent status bar can report a shorter
+// layout viewport than the real screen, which leaves an empty band at the bottom.
+// In that mode we size everything from the top using the real screen height.
+const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function fixHeight(){
+  if (!STANDALONE) return;
+  const portrait = innerHeight >= innerWidth;
+  const H = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  document.documentElement.classList.add('sa');
+  document.documentElement.style.setProperty('--H', Math.max(H, innerHeight) + 'px');
 }
-fixGap(); addEventListener('resize', fixGap); addEventListener('orientationchange', () => setTimeout(fixGap, 300));
+fixHeight(); addEventListener('resize', fixHeight); addEventListener('orientationchange', () => setTimeout(fixHeight, 300));
 
 // =====================================================================  theme
 const mq = matchMedia('(prefers-color-scheme: light)');
@@ -520,10 +528,15 @@ function toggleFull(force){
   $('#t').focus();
 }
 function fitFull(){
-  const c = $('#comp'); if (!c || !c.classList.contains('full')) { if (c) c.style.bottom = ''; return; }
-  const vv = window.visualViewport;
-  const kb = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
-  c.style.bottom = kb > 60 ? (kb + 8) + 'px' : '';
+  const c = $('#comp'); if (!c) return;
+  c.style.bottom = c.style.height = '';
+  if (!c.classList.contains('full')) return;
+  const vv = window.visualViewport; if (!vv) return;
+  const full = STANDALONE ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--H')) || innerHeight : innerHeight;
+  if (full - vv.height > 120){            // keyboard is open: end right above it
+    c.style.bottom = 'auto';
+    c.style.height = Math.max(160, vv.offsetTop + vv.height - c.getBoundingClientRect().top - 8) + 'px';
+  }
 }
 if (window.visualViewport) visualViewport.addEventListener('resize', fitFull);
 
