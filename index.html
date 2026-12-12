@@ -142,7 +142,7 @@ textarea.field{resize:vertical;line-height:1.8}
 .seg button{position:relative;z-index:1;transition:color .3s var(--ease)}
 .seg button.on{color:var(--priTxt)}
 .seg .thumb{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px) / 3);border-radius:11px;background:var(--pri);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .5s var(--spring)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:90;transition:transform .5s var(--spring);max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:400;transition:transform .5s var(--spring);max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
 #toast.show{transform:translate(-50%,0)}
 #toast.err{color:#FF453A}
 .empty{color:var(--muted);text-align:center;padding:40px 20px;line-height:2}
@@ -263,6 +263,22 @@ textarea.field{resize:vertical;line-height:1.8}
 .dstrip .att{width:62px;height:62px;flex-shrink:0;border-radius:15px;aspect-ratio:auto}
 .dstrip .att .an{font-size:9px}
 .dstrip .att .as{top:3px;right:3px;width:20px;height:20px}
+.lockv{position:fixed;inset:0;z-index:250;background:radial-gradient(90% 45% at 50% 0%,var(--bg1) 0%,var(--bg0) 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(var(--sb) + 10px);animation:fi .2s}
+.lockv.out{animation:fo .3s forwards}
+.dots{display:flex;gap:16px;justify-content:center;margin:6px 0 4px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--muted);transition:background-color .15s,transform .2s var(--spring)}
+.dots i.on{background:var(--txt);border-color:var(--txt);transform:scale(1.12)}
+.dots.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;direction:ltr}
+.pad button{width:76px;height:76px;border-radius:50%;background:var(--btn);font-size:30px;font-weight:500;color:var(--txt);display:flex;align-items:center;justify-content:center}
+.pad button.fn{background:none;color:var(--muted)}
+.pad button:active{filter:brightness(1.6)}
+.lockpad{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0 4px}
+.lockpad .pad{grid-template-columns:repeat(3,70px);gap:12px 24px}.lockpad .pad button{width:70px;height:70px;font-size:27px}
+.gav{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.ck{width:24px;height:24px;border-radius:8px;border:1.6px solid var(--muted);display:flex;align-items:center;justify-content:center}
+.ck.on{background:#34C759;border-color:#34C759}
 .viewer{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.94);display:flex;flex-direction:column;animation:fi .25s}
 .viewer.out{animation:fo .25s forwards}
 .viewer .vbody{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 10px;color:#fff}
@@ -350,6 +366,11 @@ const P = {
   attach:'<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
   play:'<path d="M7 4.5v15l12-7.5z"/>',
   share:'<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  cloud:'<path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6.5 6.5 0 0 1 19.4 11.3 4 4 0 0 1 17.5 19z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  logout:'<path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+  face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1"/><path d="M9.5 16a3.5 3.5 0 0 0 5 0"/>',
+  bksp:'<path d="M21 5H8l-6 7 6 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m11 9 6 6M17 9l-6 6"/>',
   wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>'
 };
 const I = (n, s = 22, c = 'currentColor', w = 1.8, fill = 'none') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.note}</svg>`;
@@ -407,9 +428,36 @@ function keepURL(){
     const u = new URL(location.href);
     if (K) u.searchParams.set('k', K);
     if (!SAME && PC) u.searchParams.set('pc', pcShort());
+    u.hash = '';
     history.replaceState(null, '', u);
   }catch(e){}
 }
+// ---------- Google account: settings that must exist before anything else runs
+const GCID = '747207924446-mta3m4gr99m64s06vnbvbnlvjvbumo8b.apps.googleusercontent.com';
+const GAUTH = LS.get('gauth', 'https://accounts.google.com/o/oauth2/v2/auth');
+const GAPI = LS.get('gapi', 'https://www.googleapis.com');
+const GREVOKE = LS.get('grevoke', 'https://oauth2.googleapis.com/revoke');
+const GSCOPE = 'openid email profile https://www.googleapis.com/auth/drive.file';
+const REDIR = /github\.io$/.test(location.hostname) ? 'https://carizmapro99.github.io/Carizma-Flow/' : location.origin + location.pathname;
+const G = Object.assign({email: '', name: '', pic: '', token: '', exp: 0, folder: '', attFolder: '', dataFile: '', last: '', err: '', hash: ''}, LS.get('g', {}));
+const saveG = () => LS.set('g', G);
+const DRV = Object.assign({mode: 'pick', types: {doc: true, image: true, video: false}}, LS.get('drv', {}));
+const saveDRV = () => LS.set('drv', DRV);
+const LOCK = Object.assign({on: false, hash: '', salt: '', len: 4, bio: '', after: 0}, LS.get('lock', {}));
+const saveLock = () => LS.set('lock', LOCK);
+const GRET = (() => {                         // coming back from Google's sign-in page
+  if (!/(access_token|error)=/.test(location.hash)) return null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  const st = LS.get('gstate', {}); LS.set('gstate', {});
+  if (!st.nonce || h.get('state') !== st.nonce) return null;
+  const r = {why: st.why || 'login', at: st.at || 0, err: h.get('error') || ''};
+  if (h.get('access_token')){
+    G.token = h.get('access_token'); G.exp = Date.now() + (+h.get('expires_in') || 3599) * 1000;
+    if (G.err === 'auth') G.err = '';
+    saveG();
+  }
+  return r;
+})();
 keepURL();
 
 const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3}, LS.get('opts', {}));
@@ -1119,7 +1167,7 @@ async function aiTest(){
 function saveCats(){ LS.set('cats', cats); if (online) api('/api/settings', {categories: cats}).catch(() => {}); }
 
 // ---------- notes data: the phone keeps its own notes; the PC gets a copy whenever it is reachable
-function saveLocal(){ LS.set('notes', notes); LS.set('dels', dels); document.querySelectorAll('.pill .pl').forEach(l => l.textContent = pillText()); }
+function saveLocal(){ LS.set('notes', notes); LS.set('dels', dels); gSoon(); document.querySelectorAll('.pill .pl').forEach(l => l.textContent = pillText()); }
 function touch(n){ n.updated = new Date().toISOString(); if (n.sync !== 'new') n.sync = 'dirty'; }
 function rerenderNotes(){
   const cur = stack.length ? stack[stack.length - 1].name : tab;
@@ -1131,6 +1179,7 @@ function addNote(text, att = []){
   att.forEach(a => queueAtt(a.id));
   notes.unshift(n); saveLocal(); renderNav();
   if (AI.key && AI.auto && text.trim()) classifyLocal(n.id); else sync();
+  if (att.length) setTimeout(drivePump, 600);
 }
 async function classifyLocal(id){
   let n = notes.find(x => x.id === id); if (!n) return;
@@ -1411,6 +1460,7 @@ AFTER.note = id => {
   $('#nDel').onclick = async () => {
     if (!await confirmSheet('این یادداشت حذف شود؟', 'حذف', true)) return;
     if (n.sync !== 'new') dels.push(n.id);
+    gdels.push(n.id); LS.set('gdels', gdels);
     (n.att || []).forEach(a => forgetAtt(a.id));
     notes = notes.filter(x => x.id !== n.id); saveLocal(); pop(); toast('حذف شد'); sync();
   };
@@ -1421,7 +1471,7 @@ AFTER.note = id => {
       <button class="lrow" id="mShare" style="width:100%">${I('upload',19)}<span style="flex:1;text-align:right;font-size:15.5px">اشتراک‌گذاری</span></button></div>`);
     ov.querySelector('#mPin').onclick = () => { ov.remove(); n.pinned = !n.pinned; touch(n); saveLocal(); render(); sync(); };
     ov.querySelector('#mMove').onclick = () => { ov.remove(); moveNote(n); };
-    ov.querySelector('#mShare').onclick = async () => { ov.remove(); try{ await navigator.share({text: n.text, title: n.title}); }catch(e){} };
+    ov.querySelector('#mShare').onclick = async () => { ov.remove(); quiet(); try{ await navigator.share({text: n.text, title: n.title}); }catch(e){} };
   };
 };
 function moveNote(n){
@@ -1512,6 +1562,7 @@ function attTile(a, small){
     ${k === 'doc' ? orb(pal, small ? 30 : 44, ic) + (small ? '' : `<span class="an">${esc(a.name)}</span>`) : `<img class="th" alt="" data-th="${esc(a.id)}">${orb(pal, small ? 26 : 36, ic)}`}
     ${small ? `<span class="as" data-rm="${esc(a.id)}">${I('x', 11, '#fff', 2.6)}</span>` : (a.keep ? `<span class="as">${I('phone', 12, '#fff', 2.2)}</span>` : '')}
     ${!small && k === 'video' && a.dur ? `<span class="ab">${I('play', 9, '#fff', 0, '#fff')} ${fmtDur(a.dur)}</span>` : ''}
+    ${!small && gOn() && (a.drive || wantDrive(a)) ? `<span class="ab" data-dst="${esc(a.id)}" style="left:auto;right:6px;${a.drive ? '' : 'opacity:.55'}">${I('cloud', 11, '#fff', 2.2)}</span>` : ''}
     ${st && !small ? `<span class="ab" data-st="${esc(a.id)}" style="left:auto;right:6px;bottom:auto;top:6px">${st}</span>` : ''}</button>`;
 }
 async function thumbSrc(id){
@@ -1545,7 +1596,7 @@ function bindDraftAtt(){
 }
 let attPick = null;
 function pickAtt(n){
-  attPick = n;
+  attPick = n; quiet();
   const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
   inp.onchange = () => addFiles([...inp.files], attPick);
   inp.click();
@@ -1567,7 +1618,7 @@ async function addFiles(files, n){
   if (nid) n = notes.find(x => x.id === nid);
   if (nid && !n) return toast('یادداشت پیدا نشد', true);
   if (n){
-    n.att = (n.att || []).concat(added); added.forEach(a => queueAtt(a.id));
+    n.att = (n.att || []).concat(added); added.forEach(a => queueAtt(a.id)); setTimeout(drivePump, 600);
     touch(n); saveLocal(); sync();
     const cur = stack.length && stack[stack.length - 1];
     if (cur && cur.name === 'note' && cur.arg === n.id){ render(); added.forEach(a => { const el = document.querySelector(`[data-att="${a.id}"]`); if (el) el.classList.add('in'); }); }
@@ -1578,7 +1629,9 @@ async function addFiles(files, n){
   toast('✓ ' + fa(added.length) + ' فایل پیوست شد');
 }
 function queueAtt(id){ if (!attUp.includes(id)){ attUp.push(id); saveAttUp(); } attPump(); }
-function forgetAtt(id){
+function forgetAtt(id, keepDrive){
+  const [fa0] = attById(id);
+  if (!keepDrive && fa0 && fa0.drive){ gtrash.push(fa0.drive); LS.set('gtrash', gtrash); setTimeout(drivePump, 500); }
   attUp = attUp.filter(x => x !== id); saveAttUp(); delete memFiles[id];
   DB.del('files', id).catch(() => {}); DB.del('thumbs', id).catch(() => {});
   if (thumbURL[id]){ URL.revokeObjectURL(thumbURL[id]); delete thumbURL[id]; }
@@ -1614,7 +1667,7 @@ async function attPump(){
       if (!ok){ attStatus(id); break; }
       attUp = attUp.filter(x => x !== id); saveAttUp(); delete memFiles[id];
       pcAtt.files.add(id); if (thumb) pcAtt.thumbs.add(id);
-      if (!a.keep) DB.del('files', id).catch(() => {});            // it's on the PC now: free the phone
+      if (!a.keep && !(gOn() && wantDrive(a) && !a.drive)) DB.del('files', id).catch(() => {});   // on the PC now (and on Drive if wanted): free the phone
       const el = document.querySelector(`[data-st="${id}"]`); if (el) el.remove();
     }
   }finally{ pumping = false; }
@@ -1639,27 +1692,46 @@ async function openAtt(id, inNote){
   const fresh = () => { const r = attById(id); if (r[0]){ a = r[0]; n = r[1]; } return r[0]; };   // a sync may have swapped the note object
   const local = await attBlob(a);
   const remote = !local && online && pcAtt.files.has(a.id);
-  const url = local ? URL.createObjectURL(local) : remote ? attLink(a) : null;
+  let dl = null;
+  if (!local && !remote && a.drive && gLive()){ toast('در حال دریافت از گوگل‌درایو…'); dl = await dGet(a).catch(() => null); }
+  const url = local || dl ? URL.createObjectURL(local || dl) : remote ? attLink(a) : null;
   const k = a.kind || attKind(a.name, a.type), [ic, pal] = fileKind(a.name);
   const ov = document.createElement('div'); ov.className = 'viewer';
   const body = !url ? `<div class="center" style="padding:30px">${orb(pal, 90, ic)}<div style="margin-top:18px;font-weight:650" class="ltr">${esc(a.name)}</div><div style="margin-top:8px;color:rgba(255,255,255,.65);line-height:1.9;font-size:14px">${
-      attUp.includes(a.id) ? 'این فایل هنوز به کامپیوتر نرسیده.' : 'اصل فایل روی کامپیوتر است؛ برای دیدنش به کامپیوتر وصل شو.'}</div></div>`
+      attUp.includes(a.id) ? 'این فایل هنوز به کامپیوتر نرسیده.' : a.drive ? 'اصل فایل روی کامپیوتر و گوگل‌درایو است؛ به کامپیوتر وصل شو یا VPN را برای گوگل روشن کن.' : 'اصل فایل روی کامپیوتر است؛ برای دیدنش به کامپیوتر وصل شو.'}</div></div>`
     : k === 'image' ? `<img src="${url}" alt="">`
     : k === 'video' ? `<video src="${url}" controls playsinline autoplay></video>`
     : `<div class="center">${orb(pal, 90, ic)}<div style="margin-top:18px;font-weight:650" class="ltr">${esc(a.name)}</div><div style="margin-top:6px;color:rgba(255,255,255,.65)">${fmtSize(a.size)}</div></div>`;
   ov.innerHTML = `<div class="vtop"><button class="rb" id="vX" style="background:rgba(255,255,255,.12);color:#fff">${I('x',20)}</button>
-      <div style="flex:1;min-width:0;text-align:center"><div class="ltr" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div><div style="font-size:12px;color:rgba(255,255,255,.6)">${fmtSize(a.size)}${local ? '، روی گوشی' : pcAtt.files.has(a.id) ? '، روی کامپیوتر' : ''}</div></div><span style="width:46px"></span></div>
+      <div style="flex:1;min-width:0;text-align:center"><div class="ltr" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div><div style="font-size:12px;color:rgba(255,255,255,.6)">${fmtSize(a.size)}${local ? '، روی گوشی' : pcAtt.files.has(a.id) ? '، روی کامپیوتر' : ''}${a.drive ? '، در درایو' : ''}</div></div><span style="width:46px"></span></div>
     <div class="vbody">${body}</div>
     <div class="vacts">
       <button id="vShare"><span class="rb">${I('share',19)}</span>ذخیره / اشتراک</button>
+      ${n && DRV.mode !== 'none' ? `<button id="vDrive" data-id="${esc(a.id)}"><span class="rb">${I('cloud',19)}</span><span class="vdl">درایو</span></button>` : ''}
       ${n ? `<button id="vKeep" class="${a.keep ? 'on' : ''}"><span class="rb">${I('phone',19)}</span>نگه روی گوشی</button>` : ''}
       <button id="vDel"><span class="rb" style="color:#FF6B6B">${I('trash',19)}</span>حذف</button></div>`;
   document.body.appendChild(ov);
-  const close = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); if (local && url) URL.revokeObjectURL(url); }, 250); };
+  const close = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); if ((local || dl) && url) URL.revokeObjectURL(url); }, 250); };
   const q = s => ov.querySelector(s);
   q('#vX').onclick = close;
+  const vd = q('#vDrive');
+  if (vd){
+    const draw = () => { fresh(); vd.classList.toggle('on', gOn() && wantDrive(a));
+      vd.querySelector('.vdl').textContent = !gOn() ? 'درایو' : a.drive && wantDrive(a) ? 'در درایو' : dProg[a.id] != null ? 'درایو ' + fa(Math.round(dProg[a.id] * 100)) + '٪' : wantDrive(a) ? 'در صف درایو' : 'درایو'; };
+    vd.addEventListener('refresh', draw); draw();
+    vd.onclick = async () => {
+      if (!gOn()){
+        if (await confirmSheet('برای ذخیره در گوگل‌درایو، اول با حساب گوگل وارد شو.', 'ورود با گوگل')){ if (!await reach()) return toast('گوگل در دسترس نیست؛ VPN گوشی را روشن کن', true); gLogin('login'); }
+        return;
+      }
+      fresh();
+      if (wantDrive(a)){ a.want = 'nodrive'; toast(a.drive ? 'از گوگل‌درایو برداشته می‌شود' : 'به گوگل‌درایو نمی‌رود'); }
+      else { a.want = 'drive'; toast(gLive() ? '☁️ در گوگل‌درایو هم ذخیره می‌شود' : '☁️ دفعه‌ی بعد که برنامه را باز کنی، در درایو ذخیره می‌شود'); }
+      bump(vd); touch(n); saveLocal(); sync(); draw(); drivePump();
+    };
+  }
   q('#vShare').onclick = async () => {
-    let f = local;
+    let f = local || dl;
     if (!f){
       if (!remote) return toast('اول به کامپیوتر وصل شو', true);
       if (a.size > 300 * 1048576){ window.open(attLink(a) + '&dl=1', '_blank'); return; }
@@ -1677,9 +1749,9 @@ async function openAtt(id, inNote){
       b.classList.remove('on'); toast('فقط پیش‌نمایش روی گوشی می‌ماند');
     } else {
       if (!local){
-        if (!remote) return toast('اول به کامپیوتر وصل شو', true);
+        if (!remote && !dl) return toast('اول به کامپیوتر وصل شو', true);
         b.querySelector('.rb').innerHTML = '<span class="spin"></span>';
-        try{ await DB.put('files', a.id, await fetchAtt(a)); }
+        try{ await DB.put('files', a.id, dl || await fetchAtt(a)); }
         catch(e){ b.querySelector('.rb').innerHTML = I('phone', 19); return toast(/Quota/i.test(e.name || '') ? 'فضای گوشی کافی نیست' : e.message, true); }
         b.querySelector('.rb').innerHTML = I('phone', 19);
       }
@@ -1693,6 +1765,472 @@ async function openAtt(id, inNote){
     if (n){ n.att = (n.att || []).filter(x => x.id !== a.id); touch(n); saveLocal(); render(); sync(); }
     else { draftAtt = draftAtt.filter(x => x.id !== a.id); saveDraftAtt(); const st = $('#dstrip'); if (st){ st.innerHTML = draftAtt.map(x => attTile(x, true)).join(''); bindDraftAtt(); } }
   };
+}
+
+// ---------- Google account + Drive (sign-in is a redirect: it works inside the home-screen app)
+function gOn(){ return !!G.email; }
+function gLive(){ return !!(gOn() && G.token && Date.now() < G.exp - 60000); }
+let gdels = LS.get('gdels', []);         // notes deleted on this phone, so Drive drops them too
+let gtrash = LS.get('gtrash', []);       // Drive files to remove
+const DAPI = GAPI + '/drive/v3/files', DUP = GAPI + '/upload/drive/v3/files', DATA = 'carizma-flow-data.json';
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function gLogin(why = 'login'){
+  const nonce = uid(); LS.set('gstate', {nonce, why, at: Date.now()});
+  const p = new URLSearchParams({client_id: GCID, redirect_uri: REDIR, response_type: 'token', scope: GSCOPE, include_granted_scopes: 'true', state: nonce});
+  if (G.email && why !== 'login') p.set('login_hint', G.email);
+  if (why === 'silent') p.set('prompt', 'none');
+  else if (why !== 'refresh') p.set('prompt', 'select_account');
+  location.href = GAUTH + '?' + p;
+}
+function reach(){                        // is Google reachable right now (VPN on)? never leave the app for an error page
+  const c = new AbortController(); setTimeout(() => c.abort(), 4000);
+  return fetch(GAUTH.replace(/\/o\/oauth2.*$/, '') + '/generate_204?' + Date.now(), {mode: 'no-cors', signal: c.signal}).then(() => true, () => false);
+}
+async function gfetch(url, o = {}){
+  if (!G.token || Date.now() > G.exp - 60000) throw new Error('auth');
+  const r = await fetch(url, Object.assign({}, o, {headers: Object.assign({Authorization: 'Bearer ' + G.token}, o.headers || {})}));
+  if (r.status === 401){ G.token = ''; G.err = 'auth'; saveG(); throw new Error('auth'); }
+  if (!r.ok){
+    let m = String(r.status); try{ const j = await r.json(); m = (j.error && (j.error.message || j.error)) || m; }catch(e){}
+    throw Object.assign(new Error('گوگل‌درایو: ' + m), {status: r.status});
+  }
+  return r;
+}
+async function gUser(){
+  const u = await (await gfetch(GAPI + '/oauth2/v3/userinfo')).json();
+  return {email: String(u.email || '').toLowerCase(), name: u.name || '', pic: u.picture || ''};
+}
+async function dFind(q){
+  const r = await gfetch(DAPI + '?' + new URLSearchParams({q: q + ' and trashed=false', fields: 'files(id,name)', spaces: 'drive', pageSize: '10'}));
+  return (await r.json()).files || [];
+}
+async function dFolder(name, parent){
+  const f = await dFind(`name='${name}' and mimeType='application/vnd.google-apps.folder'` + (parent ? ` and '${parent}' in parents` : ''));
+  if (f[0]) return f[0].id;
+  const meta = {name, mimeType: 'application/vnd.google-apps.folder'}; if (parent) meta.parents = [parent];
+  return (await (await gfetch(DAPI + '?fields=id', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(meta)})).json()).id;
+}
+let dChecked = false;
+async function dEnsure(){
+  if (G.folder && !dChecked){                  // the user may have deleted the folder in Drive
+    try{ const x = await (await gfetch(DAPI + '/' + G.folder + '?fields=id,trashed')).json(); if (x.trashed) throw {status: 404}; }
+    catch(e){ if (e.status !== 404) throw e; G.folder = G.attFolder = G.dataFile = ''; }
+  }
+  if (!G.folder){ G.folder = await dFolder('Carizma Flow'); G.attFolder = G.dataFile = ''; saveG(); }
+  if (!G.attFolder){ G.attFolder = await dFolder('پیوست‌ها', G.folder); saveG(); }
+  dChecked = true;
+}
+async function dPutJSON(text){
+  if (G.dataFile){
+    try{ await gfetch(DUP + '/' + G.dataFile + '?uploadType=media', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: text}); return; }
+    catch(e){ if (e.status !== 404) throw e; G.dataFile = ''; }
+  }
+  const b = 'cf' + uid();
+  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name: DATA, parents: [G.folder], mimeType: 'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${b}--`;
+  G.dataFile = (await (await gfetch(DUP + '?uploadType=multipart&fields=id', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body})).json()).id;
+  saveG();
+}
+function dUpload(f, a, onp){                    // resumable: big videos too, with progress
+  return (async () => {
+    const type = a.type || f.type || 'application/octet-stream';
+    const r = await gfetch(DUP + '?uploadType=resumable&fields=id', {method: 'POST',
+      headers: {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': type}, body: JSON.stringify({name: a.name, parents: [G.attFolder], mimeType: type})});
+    const loc = r.headers.get('Location'); if (!loc) throw new Error('گوگل‌درایو آپلود را شروع نکرد');
+    return new Promise((res, rej) => {
+      const x = new XMLHttpRequest(); x.open('PUT', loc);
+      x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total);
+      x.onload = () => { if (x.status === 200 || x.status === 201){ try{ return res(JSON.parse(x.responseText).id); }catch(e){} } rej(new Error('آپلود در درایو ناموفق بود (' + x.status + ')')); };
+      x.onerror = () => rej(new Error('آپلود در درایو قطع شد'));
+      x.send(f);
+    });
+  })();
+}
+async function dGet(a){
+  const r = await gfetch(DAPI + '/' + a.drive + '?alt=media');
+  return new File([await r.blob()], a.name, {type: a.type || ''});
+}
+// --- what goes to Drive
+function wantDrive(a){
+  if (DRV.mode === 'none') return false;
+  if (a.want === 'drive') return true;
+  if (a.want === 'nodrive') return false;
+  return DRV.mode === 'all' || (DRV.mode === 'types' && !!DRV.types[a.kind || attKind(a.name, a.type)]);
+}
+const driveWork = () => gtrash.length > 0 || notes.some(n => (n.att || []).some(a => (wantDrive(a) && !a.drive) || (a.want === 'nodrive' && a.drive)));
+const dProg = {};
+function dStat(id){
+  document.querySelectorAll(`[data-dst="${id}"]`).forEach(el => el.innerHTML = dProg[id] != null ? fa(Math.round(dProg[id] * 100)) + '٪' : I('cloud', 11, '#fff', 2.2));
+  const vb = document.querySelector(`#vDrive[data-id="${id}"]`); if (vb) vb.dispatchEvent(new Event('refresh'));
+}
+let dPumping = false;
+async function drivePump(){
+  if (dPumping || !gLive()) return;
+  dPumping = true;
+  try{
+    for (const id of gtrash.slice()){
+      try{ await gfetch(DAPI + '/' + id, {method: 'DELETE'}); }catch(e){ if (e.status !== 404) throw e; }
+      gtrash = gtrash.filter(x => x !== id); LS.set('gtrash', gtrash);
+    }
+    if (!driveWork()) return;
+    await dEnsure();
+    for (const n0 of notes.slice()) for (const a0 of (n0.att || []).slice()){
+      let [a, n] = attById(a0.id); if (!a || !n) continue;
+      if (a.want === 'nodrive' && a.drive){
+        try{ await gfetch(DAPI + '/' + a.drive, {method: 'DELETE'}); }catch(e){ if (e.status !== 404) throw e; }
+        [a, n] = attById(a0.id); if (a){ a.drive = ''; touch(n); saveLocal(); sync(); dStat(a.id); }
+        continue;
+      }
+      if (!wantDrive(a) || a.drive) continue;
+      let f = await attBlob(a);
+      if (!f && online && pcAtt.files.has(a.id)) f = await fetchAtt(a).catch(() => null);
+      if (!f) continue;                                           // nowhere to read it from right now
+      dProg[a.id] = 0; dStat(a.id);
+      let fid;
+      try{ fid = await dUpload(f, a, p => { dProg[a.id] = p; dStat(a.id); }); }
+      finally{ delete dProg[a.id]; }
+      [a, n] = attById(a0.id);
+      if (!a || !n || !wantDrive(a)){ gtrash.push(fid); LS.set('gtrash', gtrash); continue; }   // changed its mind meanwhile
+      a.drive = fid; touch(n); saveLocal(); sync(); dStat(a.id);
+      if (!a.keep && !attUp.includes(a.id)) DB.del('files', a.id).catch(() => {});      // safe on the PC and on Drive now
+    }
+  }catch(e){ if (e.message !== 'auth'){ G.err = e.message; saveG(); gStat(); } }
+  finally{ dPumping = false; }
+}
+// --- notes, categories: one file in the Drive folder, merged both ways
+const snapCore = () => JSON.stringify([notes.map(({sync, ...n}) => n), cats, gdels]);
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length; }
+let gKey = null;
+async function gDerive(pw, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+}
+async function gKeySave(key, salt){ gKey = key; LS.set('gkey', {raw: b64(new Uint8Array(await crypto.subtle.exportKey('raw', key))), salt}); }
+async function gKeyLoad(){
+  if (gKey) return gKey;
+  const k = LS.get('gkey', null); if (!k) return null;
+  return gKey = await crypto.subtle.importKey('raw', unb64(k.raw), 'AES-GCM', true, ['encrypt', 'decrypt']);
+}
+async function gSeal(obj){
+  if (!opts.enc) return obj;
+  const key = await gKeyLoad(); if (!key) throw new Error('pw');
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return {v: 1, app: 'Carizma Flow', enc: {alg: 'AES-256-GCM, PBKDF2-SHA256 210000', salt: LS.get('gkey').salt, iv: b64(iv), ct: b64(ct)}};
+}
+async function gOpen(r){
+  const tryKey = async key => { try{ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(r.enc.iv)}, key, unb64(r.enc.ct)))); }catch(e){ return null; } };
+  const k = await gKeyLoad(); if (k){ const o = await tryKey(k); if (o) return o; }
+  for (;;){
+    const pw = await askPw('رمز یادداشت‌های درایو', 'نسخه‌ی روی گوگل‌درایو با رمز قفل شده؛ رمزش را وارد کن.');
+    if (pw == null) return null;
+    const key = await gDerive(pw, unb64(r.enc.salt)), o = await tryKey(key);
+    if (o){ await gKeySave(key, r.enc.salt); opts.enc = true; LS.set('opts', opts); return o; }
+    toast('رمز درست نیست', true);
+  }
+}
+function gMerge(r){
+  let ch = 0;
+  const rd = (r.dels || []).filter(id => !gdels.includes(id));
+  for (const id of rd){                                      // deleted on another device
+    const i = notes.findIndex(n => n.id === id); if (i < 0) continue;
+    const n = notes[i]; if (n.sync !== 'new') dels.push(id);
+    (n.att || []).forEach(a => forgetAtt(a.id, true)); notes.splice(i, 1); ch++;
+  }
+  if (rd.length){ gdels = gdels.concat(rd); LS.set('gdels', gdels); }
+  const by = new Map(notes.map(n => [n.id, n])), t = v => v.updated || v.created || '';
+  let added = 0;
+  for (const x of r.notes || []){
+    if (!x || !x.id || gdels.includes(x.id)) continue;
+    const l = by.get(x.id);
+    if (!l){ notes.push(Object.assign({}, x, {sync: 'new'})); ch++; added++; }
+    else if (t(x) > t(l)){ Object.assign(l, x); if (l.sync !== 'new') l.sync = 'dirty'; ch++; }
+  }
+  if (ch) notes.sort((a, b) => b.created > a.created ? 1 : -1);
+  const nc = [...new Set([...cats, ...(r.cats || [])])];
+  if (nc.length !== cats.length){ cats = nc; LS.set('cats', cats); ch++; }
+  return {ch, added};
+}
+let gBusy = false, gT, gWant = false;
+function gSoon(ms = 4000){ if (!gOn()) return; clearTimeout(gT); gT = setTimeout(() => gSync(), ms); }
+async function gSync(pull){
+  if (!gOn()) return;
+  if (gBusy){ gWant = true; return; }
+  if (!gLive()) return;
+  if (!pull && hashStr(snapCore()) === G.hash){ drivePump(); return; }
+  gBusy = true; gStat();
+  let res = {ch: 0, added: 0};
+  try{
+    await dEnsure();
+    if (!G.dataFile){ const f = await dFind(`name='${DATA}' and '${G.folder}' in parents`); if (f[0]){ G.dataFile = f[0].id; saveG(); } }
+    let remote = null;
+    if (G.dataFile){
+      try{ remote = await (await gfetch(DAPI + '/' + G.dataFile + '?alt=media')).json(); }
+      catch(e){ if (e.status === 404){ G.dataFile = ''; saveG(); } else throw e; }
+    }
+    if (remote && remote.enc){ remote = await gOpen(remote); if (!remote) throw new Error('pw'); }
+    if (remote) res = gMerge(remote);
+    if (res.ch){ saveLocal(); rerenderNotes(); sync(); }
+    const snap = {v: 1, app: 'Carizma Flow', saved: new Date().toISOString(), cats, dels: gdels.slice(-3000), notes: notes.map(({sync, ...n}) => n)};
+    const core = snapCore();
+    await dPutJSON(JSON.stringify(await gSeal(snap)));
+    G.hash = hashStr(core); G.last = new Date().toISOString(); G.err = ''; saveG();
+    if (res.added) toast('✓ ' + fa(res.added) + ' یادداشت از گوگل‌درایو برگشت');
+  }catch(e){ G.err = e.message; saveG(); }
+  finally{ gBusy = false; gStat(); }
+  if (gWant){ gWant = false; gSoon(500); }
+  drivePump();
+}
+async function gWake(){                          // after opening the app: refresh access only if something waits for Drive
+  if (!gOn() || locked) return;
+  if (gLive()) return gSync(true);
+  if (G.err === 'auth') return;
+  if (hashStr(snapCore()) === G.hash && !driveWork()) return;
+  if (Date.now() - (+sessionStorage.getItem('gsil') || 0) < 15 * 60000) return;
+  if (!await reach()) return;
+  sessionStorage.setItem('gsil', Date.now()); gLogin('silent');
+}
+async function gAfterReturn(){                   // just came back from Google
+  if (!GRET) return;
+  if (GRET.err){
+    if (GRET.why === 'silent'){ G.err = 'auth'; saveG(); }
+    else if (GRET.err !== 'access_denied') toast('ورود با گوگل انجام نشد: ' + GRET.err, true);
+    return;
+  }
+  let u;
+  try{ u = await gUser(); }catch(e){ return toast('اطلاعات حساب گوگل گرفته نشد؛ VPN را چک کن', true); }
+  if (GRET.why === 'unlock'){
+    if (u.email !== G.email){ G.token = ''; saveG(); return toast('این حساب با حساب برنامه یکی نیست', true); }
+    LOCK.on = false; LOCK.bio = ''; saveLock(); unlock(); toast('✓ قفل برنامه برداشته شد؛ از تنظیمات کد تازه بگذار');
+  } else if (GRET.why === 'login'){
+    if (u.email !== G.email){ G.folder = G.attFolder = G.dataFile = ''; G.hash = ''; G.last = ''; }
+    Object.assign(G, u, {err: ''}); saveG();
+    toast('✓ وارد شدی: ' + u.email);
+    if ((stack.length ? stack[stack.length - 1].name : tab) === 'set') render();
+  } else if (u.email !== G.email){ G.token = ''; saveG(); return; }
+  gSync(true);
+}
+function gStatText(){
+  if (gBusy) return 'در حال همگام‌سازی…';
+  if (G.err === 'auth' || (!gLive() && !G.last)) return 'نیاز به ورود دوباره';
+  if (G.err === 'pw') return 'رمز لازم است';
+  if (G.err) return 'خطا';
+  if (!G.last) return 'هنوز نه';
+  const d = new Date(G.last), tm = d.toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit'});
+  return (dayKey(d) === dayKey(new Date()) ? 'امروز ' : dayShort(G.last) + ' ') + tm;
+}
+function gStat(){ const el = $('#gStat'); if (el) el.textContent = gStatText(); }
+function gSignOut(revoke){
+  const tok = G.token;
+  if (revoke && tok) fetch(GREVOKE + '?token=' + encodeURIComponent(tok), {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'application/x-www-form-urlencoded'}}).catch(() => {});
+  Object.assign(G, {email: '', name: '', pic: '', token: '', exp: 0, folder: '', attFolder: '', dataFile: '', last: '', err: '', hash: ''}); saveG();
+  gtrash = []; LS.set('gtrash', []);
+}
+function askPw(title, sub, twice){
+  return new Promise(res => {
+    let done = false; const fin = v => { if (done) return; done = true; res(v); };
+    const ov = sheet(`<div class="tt center">${title}</div><div class="cap center" style="margin:6px 0 12px;line-height:1.9">${sub}</div>
+      <input class="field ltr" id="pw1" type="password" placeholder="رمز" autocomplete="new-password" style="text-align:left">
+      ${twice ? '<input class="field ltr" id="pw2" type="password" placeholder="تکرار رمز" autocomplete="new-password" style="text-align:left;margin-top:10px">' : ''}
+      <button class="cta" id="pwOk" style="margin-top:12px">تأیید</button>`, () => fin(null));
+    if (locked) ov.style.zIndex = 260;
+    const a = ov.querySelector('#pw1'); setTimeout(() => a.focus(), 300);
+    ov.querySelector('#pwOk').onclick = () => {
+      const v = a.value; if (v.length < 6) return toast('رمز حداقل ۶ حرف باشد', true);
+      if (twice && ov.querySelector('#pw2').value !== v) return toast('دو رمز یکی نیستند', true);
+      ov.remove(); fin(v);
+    };
+  });
+}
+
+// ---------- app lock: Face ID (passkey) or a 4/6-digit code
+let locked = false, hiddenAt = 0, quietUntil = 0;
+const quiet = () => { quietUntil = Date.now() + 120000; };   // pickers and share sheets hide the page: don't lock for those
+async function sha(s){ return b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))); }
+function padHTML(len, bio){
+  return `<div class="dots" id="pDots">${'<i></i>'.repeat(len)}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d => `<button data-d="${d}">${fa(d)}</button>`).join('')}<button class="fn" id="pBio">${bio ? I('face', 30) : ''}</button><button data-d="0">۰</button><button class="fn" id="pDel">${I('bksp', 26)}</button></div>`;
+}
+function bindPad(root, len, onFull){
+  let code = '';
+  const dots = () => root.querySelectorAll('#pDots i').forEach((d, i) => d.classList.toggle('on', i < code.length));
+  const api = {reset(){ code = ''; dots(); }, shake(){ const d = root.querySelector('#pDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); navigator.vibrate && navigator.vibrate(60); setTimeout(() => api.reset(), 380); }};
+  root.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    if (code.length >= len) return;
+    code += b.dataset.d; dots(); bump(b);
+    if (code.length === len) setTimeout(() => onFull(code, api), 90);
+  });
+  root.querySelector('#pDel').onclick = () => { code = code.slice(0, -1); dots(); };
+  return api;
+}
+function showLock(){
+  if (!LOCK.on || locked || !LOCK.hash) return;
+  locked = true;
+  const a = document.activeElement; if (a && a.blur) a.blur();
+  const ov = document.createElement('div'); ov.className = 'lockv'; ov.id = 'lockv';
+  ov.innerHTML = `<div class="center">${orb('violet', 78, 'lock')}<div style="font-size:21px;font-weight:700;margin-top:16px">Carizma Flow</div><div class="cap" style="margin-top:4px">${LOCK.bio ? 'با Face ID یا کد باز کن' : 'کد را وارد کن'}</div></div>
+    ${padHTML(LOCK.len, LOCK.bio)}<button class="cap" id="lkForgot" style="padding:10px 16px">کد را فراموش کرده‌ام</button>`;
+  document.body.appendChild(ov);
+  bindPad(ov, LOCK.len, async (code, pad) => { if (await sha(LOCK.salt + code) === LOCK.hash) unlock(); else pad.shake(); });
+  if (LOCK.bio) ov.querySelector('#pBio').onclick = bioUnlock;
+  ov.querySelector('#lkForgot').onclick = forgotCode;
+}
+function unlock(){
+  if (!locked) return; locked = false;
+  const ov = $('#lockv'); if (ov){ ov.classList.add('out'); setTimeout(() => ov.remove(), 320); }
+  gWake();
+}
+async function bioCheck(){
+  await navigator.credentials.get({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{type: 'public-key', id: unb64(LOCK.bio)}], userVerification: 'required', timeout: 60000}});
+}
+async function bioUnlock(){ try{ await bioCheck(); unlock(); }catch(e){ toast('Face ID انجام نشد؛ کد را بزن', true); } }
+async function bioSetup(){
+  if (!window.PublicKeyCredential || !(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false))) throw new Error('Face ID برای این برنامه روی این گوشی در دسترس نیست');
+  const c = await navigator.credentials.create({publicKey: {challenge: crypto.getRandomValues(new Uint8Array(32)), rp: {name: 'Carizma Flow'},
+    user: {id: crypto.getRandomValues(new Uint8Array(16)), name: 'Carizma Flow', displayName: 'Carizma Flow'},
+    pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+    authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000, attestation: 'none'}});
+  LOCK.bio = b64(new Uint8Array(c.rawId)); saveLock();
+}
+function forgotCode(){
+  const ov = sheet(gOn()
+    ? `<div class="tt center">باز کردن با حساب گوگل</div><div class="cap center" style="margin:8px 0 14px;line-height:1.9">با همان حساب برنامه (<span class="ltr">${esc(G.email)}</span>) وارد شو تا قفل برداشته شود. بعد از تنظیمات کد تازه بگذار.</div><button class="cta" id="fgG">ورود با گوگل</button>`
+    : `<div class="tt center">کد فراموش شده</div><div class="cap center" style="margin:8px 0 14px;line-height:1.9">چون حساب گوگل وصل نیست، تنها راه پاک کردن داده‌های برنامه روی همین گوشی است. یادداشت‌هایی که روی کامپیوتر رسیده‌اند آنجا می‌مانند.</div><button class="cta" id="fgW" style="background:#FF3B30;color:#fff">پاک کردن داده‌های گوشی</button>`);
+  ov.style.zIndex = 260;
+  const g = ov.querySelector('#fgG'); if (g) g.onclick = () => gLogin('unlock');
+  const w = ov.querySelector('#fgW'); if (w) w.onclick = async () => {
+    Object.keys(localStorage).filter(k => k.startsWith('cf_')).forEach(k => localStorage.removeItem(k));
+    try{ indexedDB.deleteDatabase('carizma-flow'); }catch(e){}
+    location.reload();
+  };
+}
+function pinSheet(title, len, sub = ''){
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done){ done = true; res(v); } };
+    const ov = sheet(`<div class="tt center">${title}</div>${sub ? `<div class="cap center" style="margin-top:6px">${sub}</div>` : ''}<div class="lockpad">${padHTML(len, false)}</div>`, () => fin(null));
+    bindPad(ov, len, code => { ov.remove(); fin(code); });
+  });
+}
+async function lockSetup(){
+  const pick = await new Promise(res => {
+    const ov = sheet(`<div class="tt center">کد قفل برنامه</div><div class="cap center" style="margin:6px 0 12px">چند رقمی باشد؟</div>
+      <div class="row"><button class="cta" data-l="4" style="flex:1">۴ رقم</button><button class="cta" data-l="6" style="flex:1">۶ رقم</button></div>`, () => res(0));
+    ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { ov.remove(); res(+b.dataset.l); });
+  });
+  if (!pick) return false;
+  const c1 = await pinSheet('کد تازه', pick); if (!c1) return false;
+  const c2 = await pinSheet('دوباره همان کد', pick); if (!c2) return false;
+  if (c1 !== c2){ toast('دو کد یکی نبودند', true); return false; }
+  LOCK.salt = b64(crypto.getRandomValues(new Uint8Array(16))); LOCK.hash = await sha(LOCK.salt + c1); LOCK.len = pick; LOCK.on = true; saveLock();
+  return true;
+}
+async function lockVerify(){
+  if (!LOCK.on) return true;
+  if (LOCK.bio){ try{ await bioCheck(); return true; }catch(e){} }
+  const c = await pinSheet('کد فعلی', LOCK.len); if (!c) return false;
+  if (await sha(LOCK.salt + c) === LOCK.hash) return true;
+  toast('کد درست نیست', true); return false;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){
+    hiddenAt = Date.now();
+    if (LOCK.on && !LOCK.after && Date.now() > quietUntil) showLock();     // the app-switcher snapshot shows the lock, not the notes
+    if (gLive() && !gBusy) gSync();
+  } else {
+    if (LOCK.on && hiddenAt && Date.now() > quietUntil && Date.now() - hiddenAt >= LOCK.after * 1000) showLock();
+    quietUntil = 0;
+    gWake();
+  }
+});
+
+// ---------- settings: account and security
+const DMODES = [['all', 'همه‌ی پیوست‌ها', 'هر فایلی که پیوست می‌کنی در درایو هم ذخیره می‌شود.'],
+  ['types', 'فقط این نوع‌ها', 'فقط نوع‌هایی که تیک زده‌ای؛ بقیه با دکمه‌ی ☁️ هر فایل.'],
+  ['pick', 'انتخابی', 'فقط فایل‌هایی که خودت دکمه‌ی ☁️ آن‌ها را بزنی.'],
+  ['none', 'هیچ‌کدام', 'پیوست‌ها به درایو نمی‌روند؛ فقط یادداشت‌ها.']];
+const DTYPES = [['doc', 'اسناد', 'file'], ['image', 'تصاویر', 'image'], ['video', 'ویدیو', 'video']];
+const dModeText = () => DRV.mode === 'types' ? 'فقط ' + (DTYPES.filter(t => DRV.types[t[0]]).map(t => t[1]).join('، ') || '—') : DMODES.find(m => m[0] === DRV.mode)[1];
+const LAFTER = [[0, 'فوراً'], [60, '۱ دقیقه'], [300, '۵ دقیقه'], [900, '۱۵ دقیقه']];
+function accountHTML(row){
+  const sw = (id, on, t, c) => `<div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">${t}</div>${c ? `<div class="cap">${c}</div>` : ''}</div><button class="sw ${on ? 'on' : ''}" id="${id}"></button></div>`;
+  const acc = !gOn() ? `<div class="panel" style="margin-top:10px;padding:16px">
+      <div style="display:flex;gap:12px;align-items:center">${orb('cyan', 46, 'cloud')}<div style="flex:1"><div style="font-size:15.5px;font-weight:650">حساب گوگل</div><div class="cap" style="line-height:1.8">یادداشت‌ها، دسته‌ها و پیوست‌هایی که بخواهی در پوشه‌ی «Carizma Flow» گوگل‌درایوت ذخیره می‌شوند.</div></div></div>
+      <button class="cta" id="gIn" style="margin-top:14px">${I('user', 19, 'currentColor', 2)} ورود با گوگل</button>
+      <div class="cap center" style="margin-top:8px">VPN گوشی روشن باشد</div></div>`
+    : `<div class="panel" style="margin-top:10px;padding:2px 16px">
+      <div class="lrow">${G.pic ? `<img class="gav" src="${esc(G.pic)}" alt="" referrerpolicy="no-referrer">` : orb('cyan', 40, 'user')}<div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:650">${esc(G.name || 'حساب گوگل')}</div><div class="cap ltr" style="text-align:right;overflow:hidden;text-overflow:ellipsis">${esc(G.email)}</div></div></div>
+      <button class="lrow" id="gSyncNow" style="width:100%">${I('cloud', 19, 'var(--muted)')}<span style="flex:1;text-align:right;font-size:15px;font-weight:500">همگام‌سازی با درایو</span><span class="cap" id="gStat" style="font-size:14px">${gStatText()}</span>${I('chevl', 16, 'var(--dim)')}</button>
+      ${row('gMode', 'attach', 'پیوست‌ها در درایو', dModeText())}
+      ${sw('gEnc', opts.enc, 'رمزگذاری یادداشت‌ها در درایو', 'با رمز خودت؛ اگر فراموشش کنی، قابل بازیابی نیست')}
+      ${row('gOpenD', 'folder', 'باز کردن پوشه در درایو', '')}
+      ${row('gSec', 'shield', 'امنیت حساب گوگل', 'رمز، تأیید دومرحله‌ای')}
+      ${row('gOut', 'logout', 'خروج از حساب', '')}</div>`;
+  return acc + `<div class="panel" style="margin-top:10px;padding:2px 16px">
+    ${sw('lkOn', LOCK.on, 'قفل برنامه', LOCK.on ? 'کد ' + fa(LOCK.len) + ' رقمی' : 'Face ID یا کد ۴ یا ۶ رقمی')}
+    ${LOCK.on ? sw('lkBio', !!LOCK.bio, 'Face ID', 'باز کردن بدون زدن کد') + row('lkAfter', 'lock', 'قفل بعد از', (LAFTER.find(x => x[0] === LOCK.after) || LAFTER[0])[1]) + row('lkChange', 'key', 'تغییر کد', '') : ''}</div>`;
+}
+function accountAFTER(){
+  const q = s => $(s);
+  if (q('#gIn')) q('#gIn').onclick = async () => { if (!await reach()) return toast('گوگل در دسترس نیست؛ VPN گوشی را روشن کن', true); gLogin('login'); };
+  if (q('#gSyncNow')) q('#gSyncNow').onclick = async () => {
+    if (G.err === 'pw'){ G.err = ''; saveG(); }
+    if (!gLive()){ if (!await reach()) return toast('گوگل در دسترس نیست؛ VPN گوشی را روشن کن', true); return gLogin('refresh'); }
+    await gSync(true); toast(G.err ? G.err : '✓ با گوگل‌درایو همگام شد', !!G.err);
+  };
+  if (q('#gMode')) q('#gMode').onclick = () => {
+    const draw = ov => {
+      ov.querySelector('#dm').innerHTML = DMODES.map(([k, t, d]) => `<button class="lrow" data-dm="${k}" style="width:100%;text-align:right"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">${t}</div><div class="cap" style="line-height:1.8">${d}</div></div>${DRV.mode === k ? I('check', 19) : ''}</button>`).join('');
+      ov.querySelector('#dt').style.display = DRV.mode === 'types' ? '' : 'none';
+      ov.querySelector('#dt').innerHTML = DTYPES.map(([k, t, ic]) => `<button class="lrow" data-dt="${k}" style="width:100%">${I(ic, 19, 'var(--muted)')}<span style="flex:1;text-align:right;font-size:15.5px">${t}</span><span class="ck ${DRV.types[k] ? 'on' : ''}">${DRV.types[k] ? I('check', 15, '#fff', 3) : ''}</span></button>`).join('');
+      ov.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => { DRV.mode = b.dataset.dm; saveDRV(); draw(ov); drivePump(); });
+      ov.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { DRV.types[b.dataset.dt] = !DRV.types[b.dataset.dt]; saveDRV(); draw(ov); drivePump(); });
+    };
+    const ov = sheet(`<div class="tt center">پیوست‌ها در گوگل‌درایو</div><div class="cap center" style="margin:6px 0 12px;line-height:1.9">اصل فایل همیشه روی کامپیوتر می‌رود؛ این‌ها نسخه‌ی اضافه در درایو است. برای هر فایل هم می‌توانی با دکمه‌ی ☁️ جدا تصمیم بگیری.</div>
+      <div class="panel" style="padding:2px 16px" id="dm"></div><div class="panel" style="padding:2px 16px;margin-top:10px" id="dt"></div>`, () => render());
+    draw(ov);
+  };
+  if (q('#gEnc')) q('#gEnc').onclick = async e => {
+    const el = e.currentTarget;
+    if (!opts.enc){
+      const pw = await askPw('رمز یادداشت‌های درایو', 'یادداشت‌ها قبل از رفتن به درایو با این رمز قفل می‌شوند. <b>اگر رمز را فراموش کنی، هیچ راهی برای بازکردن نسخه‌ی درایو نیست.</b> روی همین گوشی لازم نیست هر بار بزنی.', true);
+      if (pw == null) return;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      await gKeySave(await gDerive(pw, salt), b64(salt));
+      opts.enc = true;
+    } else {
+      if (!await confirmSheet('رمزگذاری خاموش شود؟ نسخه‌ی درایو بدون رمز ذخیره می‌شود.', 'خاموش کن')) return;
+      opts.enc = false; LS.set('gkey', null); gKey = null;
+    }
+    LS.set('opts', opts); el.classList.toggle('on', opts.enc); bump(el);
+    G.hash = ''; saveG(); gSync(); toast(opts.enc ? '✓ نسخه‌ی درایو رمزدار شد' : 'رمزگذاری خاموش شد');
+  };
+  if (q('#gOpenD')) q('#gOpenD').onclick = () => quiet() || window.open(G.folder ? 'https://drive.google.com/drive/folders/' + G.folder : 'https://drive.google.com/', '_blank');
+  if (q('#gSec')) q('#gSec').onclick = () => quiet() || window.open('https://myaccount.google.com/security', '_blank');
+  if (q('#gOut')) q('#gOut').onclick = () => {
+    const ov = sheet(`<div class="tt center">خروج از حساب گوگل</div><div class="cap center" style="margin:8px 0 14px;line-height:1.9">یادداشت‌ها روی گوشی و کامپیوتر و نسخه‌ی گوگل‌درایو سر جایشان می‌مانند.</div>
+      <button class="cta" id="oOut">خروج از حساب</button>
+      <button class="dark lg" id="oRev" style="width:100%;margin-top:10px;flex:none;color:#FF453A">قطع کامل دسترسی برنامه به گوگل</button>`);
+    ov.querySelector('#oOut').onclick = () => { ov.remove(); gSignOut(false); render(); toast('از حساب گوگل خارج شدی'); };
+    ov.querySelector('#oRev').onclick = () => { ov.remove(); gSignOut(true); render(); toast('دسترسی برنامه به حساب گوگل قطع شد'); };
+  };
+  q('#lkOn').onclick = async () => {
+    if (LOCK.on){ if (!await lockVerify()) return; LOCK.on = false; LOCK.bio = ''; saveLock(); render(); return toast('قفل برنامه خاموش شد'); }
+    if (!await lockSetup()) return;
+    render(); toast('✓ قفل برنامه روشن شد');
+    if (window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false)
+      && await confirmSheet('Face ID هم فعال شود؟', 'فعال کن')){ try{ await bioSetup(); render(); toast('✓ Face ID فعال شد'); }catch(e){ toast(e.message || 'Face ID فعال نشد', true); } }
+  };
+  if (q('#lkBio')) q('#lkBio').onclick = async e => {
+    const el = e.currentTarget;
+    if (LOCK.bio){ LOCK.bio = ''; saveLock(); el.classList.remove('on'); bump(el); return toast('Face ID خاموش شد'); }
+    try{ await bioSetup(); el.classList.add('on'); bump(el); toast('✓ Face ID فعال شد'); }catch(err){ toast(err.message || 'Face ID فعال نشد', true); }
+  };
+  if (q('#lkAfter')) q('#lkAfter').onclick = () => {
+    const ov = sheet(`<div class="tt center" style="margin-bottom:12px">قفل بعد از بیرون رفتن از برنامه</div><div class="panel" style="padding:2px 16px">${LAFTER.map(([k, t]) =>
+      `<button class="lrow" data-la="${k}" style="width:100%"><span style="flex:1;text-align:right;font-size:15.5px;font-weight:600">${t}</span>${LOCK.after === k ? I('check', 19) : ''}</button>`).join('')}</div>`);
+    ov.querySelectorAll('[data-la]').forEach(b => b.onclick = () => { LOCK.after = +b.dataset.la; saveLock(); ov.remove(); render(); });
+  };
+  if (q('#lkChange')) q('#lkChange').onclick = async () => { if (!await lockVerify()) return; const bio = LOCK.bio; if (await lockSetup()){ LOCK.bio = bio; saveLock(); render(); toast('✓ کد تازه ذخیره شد'); } };
 }
 
 // ---------- files
@@ -1727,7 +2265,7 @@ function bindUploads(){
   };
 }
 AFTER.files = () => { $('#toPC').onclick = pickFiles; $('#fromPC').onclick = () => push('outbox'); bindUploads(); };
-function pickFiles(){ if (!online) return toast('کامپیوتر در دسترس نیست', true); $('#fileIn').click(); }
+function pickFiles(){ if (!online) return toast('کامپیوتر در دسترس نیست', true); quiet(); $('#fileIn').click(); }
 $('#fileIn').onchange = async e => {
   const files = [...e.target.files]; e.target.value = '';
   if (!files.length) return;
@@ -1790,6 +2328,7 @@ AFTER.outbox = () => {
   });
 };
 async function saveFile(file){
+  quiet();
   if (navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); }catch(e){} }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); }
 }
@@ -1860,14 +2399,17 @@ V.set = () => {
     <div style="font-size:15px;font-weight:500;margin-bottom:10px">ظاهر</div>
     <div class="seg" id="sTheme"><i class="thumb" style="transform:translateX(${-th * 100}%)"></i>${THEMES.map(([k,l]) => `<button data-th="${k}" class="${opts.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   </div>
+  <div class="lbl" style="margin-top:18px">حساب و امنیت</div>
+  ${accountHTML(row)}
   <div class="panel" style="margin-top:10px;padding:2px 16px">
     ${row('sPC','monitor','کامپیوتر', '<span class="ltr">' + esc(online ? pcName : pcShort() || 'وصل نشده') + '</span>')}
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۲${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۳${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
+  accountAFTER();
   const pcSave = body => online ? api('/api/settings', body).then(x => { settings = x; }).catch(() => {}) : Promise.resolve();
   const flip = (el, on) => { el.classList.toggle('on', on); bump(el); };
   $('#sKey').onclick = () => {
@@ -1944,7 +2486,10 @@ document.addEventListener('touchstart', e => {
 }, {passive:true});
 // =====================================================================  start
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (GRET && GRET.why === 'login') tab = 'set';
 if ((!K || !PC) && !LS.get('skip', false)) showConnect(); else render();
+if (LOCK.on && !(GRET && GRET.why !== 'unlock' && Date.now() - GRET.at < 300000)) showLock();
+if (GRET) gAfterReturn(); else gWake();
 if (AI.key) notes.filter(n => n.ai === 'pending' && n.sync).forEach(n => classifyLocal(n.id));
 ping().then(() => { if (online){ refreshNotes(); loadOutbox(); } });
 </script>
