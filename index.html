@@ -174,7 +174,7 @@ textarea.field{resize:vertical;line-height:1.8}
 @keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
 @keyframes vback{from{opacity:0;transform:translateX(40px)}}
 .view.in-tab .note,.view.in-fwd .note,.view.in-back .note,.view.in-tab .fcard,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
-.view.in-tab .stack .tile,.view.in-fwd .stack .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
+.view.in-tab .stack .tile,.view.in-fwd .stack .tile,.view.in-tab .car .tile,.view.in-back .car .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes fadein{from{opacity:0}}
 .ov.out{animation:fo .28s var(--ease) forwards;pointer-events:none}
@@ -187,6 +187,44 @@ textarea.field{resize:vertical;line-height:1.8}
 .pill.on .dot{box-shadow:0 0 8px rgba(52,199,89,.8)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* category carousel */
+.car{position:relative;height:300px;margin-top:6px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.car .tile{left:50%;top:8px;margin-left:-96px;will-change:transform,opacity}
+.car.snap .tile{transition:transform .6s var(--spring),opacity .45s var(--ease),filter .45s var(--ease)}
+.dots{display:flex;justify-content:center;gap:6px;height:8px;margin-top:2px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--dim);opacity:.6;transition:width .4s var(--spring),background-color .3s,opacity .3s}
+.dots i.on{width:18px;background:var(--txt);opacity:1}
+.view.in-fwd .lrow[data-cat]{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms + 60ms)}
+/* composer tools */
+.tools{display:flex;gap:2px}
+.tl{width:38px;height:38px;border-radius:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease),background-color .2s,color .2s}
+.tl:active{transform:scale(.88);background:var(--btn);color:var(--txt)}
+.tl.undo{color:var(--txt);background:var(--btn)}
+.tl svg{transition:transform .35s var(--spring)}
+.tl.undo svg{transform:rotate(-20deg)}
+#cnt{transition:color .3s}
+#cnt.ok{color:#34C759}
+#t.fixed{animation:flash .9s var(--ease)}
+@keyframes flash{0%{background:rgba(52,199,89,.14)}100%{background:transparent}}
+/* nav drag */
+.nav{touch-action:none}
+.nav.drag .nav-ind{transition:transform .08s linear}
+/* slider */
+.range{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin-top:4px;--p:50%}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to left,var(--txt) var(--p),var(--sep) var(--p))}
+.range::-moz-range-track{height:6px;border-radius:3px;background:var(--sep)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.3);transition:transform .25s var(--spring)}
+.range:active::-webkit-slider-thumb{transform:scale(1.18)}
+.lvl{display:inline-block;transition:opacity .2s,transform .3s var(--spring)}
+.lvl.swap{animation:pop .4s var(--spring)}
+/* note actions */
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.acts .rb{width:48px;height:48px}
+.acts .del{color:#FF453A}
+.ntext.swap{animation:swapin .45s var(--ease)}
+@keyframes swapin{from{opacity:0;transform:translateY(8px)}}
 
 /* iOS home-screen: size from the top with the real screen height */
 html.sa,html.sa body{height:var(--H)}
@@ -258,6 +296,10 @@ const P = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  paste:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><path d="M12 10v7M9 14l3 3 3-3"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  eraser:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7M5 11l9 9"/>',
+  translate:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"/><path d="m22 22-5-10-5 10M14 18h6"/>',
   wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>'
 };
 const I = (n, s = 22, c = 'currentColor', w = 1.8, fill = 'none') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.note}</svg>`;
@@ -320,7 +362,7 @@ function keepURL(){
 }
 keepURL();
 
-const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto'}, LS.get('opts', {}));
+const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3}, LS.get('opts', {}));
 let notes = LS.get('notes', []);
 let dels = LS.get('dels', []);    // ids deleted on the phone that the PC still has
 (() => {                           // notes left in the old "queue" join the new sync model
@@ -347,14 +389,18 @@ const dayKey = d => d.toLocaleDateString('en-CA');
 function fmtDate(iso, withTime = true){
   const d = new Date(iso); if (isNaN(d)) return '';
   const s = d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  return withTime ? s + ' · ' + fmtTime(iso) : s;
+  return withTime ? s + '، ' + fmtTime(iso) : s;
 }
 const fmtTime = iso => new Date(iso).toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'});
 function dayLabel(iso){
   const d = new Date(iso), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
-  if (dayKey(d) === dayKey(t)) return 'امروز · ' + d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long'});
+  if (dayKey(d) === dayKey(t)) return 'امروز، ' + d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long'});
   if (dayKey(d) === dayKey(y)) return 'دیروز';
   return d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+function dayShort(iso){
+  const d = new Date(iso), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  return dayKey(d) === dayKey(t) ? 'امروز' : dayKey(d) === dayKey(y) ? 'دیروز' : d.toLocaleDateString('fa-IR-u-ca-persian', {day:'numeric', month:'long'});
 }
 function fmtSize(b){
   if (b < 1024) return fa(b) + ' بایت';
@@ -426,8 +472,8 @@ function setOnline(v){
   if (v && !was){ sync(); loadSettings(); }
 }
 const unsynced = () => PC && K ? notes.filter(n => n.sync).length + dels.length : 0;
-const pillText = () => online ? pcName : !PC || !K ? 'اتصال به کامپیوتر' : (unsynced() ? 'آفلاین · ' + fa(unsynced()) + ' همگام‌نشده' : 'آفلاین');
-const pill = () => `<span class="chip pill lg ${online ? 'on' : ''}"><span class="pl ltr">${esc(pillText())}</span><span class="dot"></span></span>`;
+const pillText = () => online ? pcName : !PC || !K ? 'اتصال به کامپیوتر' : (unsynced() ? 'آفلاین، ' + fa(unsynced()) + ' همگام‌نشده' : 'آفلاین');
+const pill = () => `<span class="chip pill lg ${online ? 'on' : ''}"><span class="pl" dir="auto">${esc(pillText())}</span><span class="dot"></span></span>`;
 async function ping(){
   if (document.hidden || !PC || !K) return;
   try{
@@ -451,10 +497,8 @@ function renderNav(){
   if (!nav.dataset.built){
     nav.dataset.built = '1';
     nav.innerHTML = '<i class="nav-ind"></i>' + TABS.map(([k,i,l]) => `<button data-t="${k}">${I(i,22)}<span>${l}</span>${k === 'notes' ? '<span class="bd"></span>' : ''}</button>`).join('');
-    nav.querySelectorAll('button').forEach(b => b.onclick = () => {
-      if (tab !== b.dataset.t || stack.length){ stack = []; tab = b.dataset.t; render(); }
-      if (tab === 'notes') sync(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings();   // each only re-draws if something changed
-    });
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => { if (!navDragged) goTab(b.dataset.t); });
+    navDrag(nav);
   }
   const idx = TABS.findIndex(t => t[0] === tab);
   nav.querySelector('.nav-ind').style.transform = `translateX(${-idx * 100}%)`;
@@ -464,6 +508,34 @@ function renderNav(){
                 files:['refresh', () => { loadOutbox(); toast('تازه شد'); }], set:['refresh', () => { ping(); loadSettings(); toast('تازه شد'); }]}[tab];
   if (navIcon !== side[0]){ navIcon = side[0]; $('#navs').innerHTML = I(side[0], 24, 'currentColor', 2); }
   $('#navs').onclick = side[1];
+}
+function goTab(t){
+  if (tab !== t || stack.length){ stack = []; tab = t; render(); }
+  if (tab === 'notes') sync(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings();   // each only re-draws if something changed
+}
+let navDragged = false;
+function navDrag(nav){                 // slide a finger along the bar: the pill follows it and lands on the nearest tab
+  let sx = 0, rect = null, on = false, f = 0;
+  const ind = nav.querySelector('.nav-ind'), btns = [...nav.querySelectorAll('button')];
+  const move = e => {
+    if (!on){ if (Math.abs(e.clientX - sx) < 8) return; on = true; nav.classList.add('drag'); }
+    const w = (rect.width - 10) / TABS.length;
+    f = Math.max(0, Math.min(TABS.length - 1, (rect.right - 5 - e.clientX) / w - .5));
+    ind.style.transform = `translateX(${-f * 100}%)`;
+    btns.forEach((b, i) => b.classList.toggle('act', i === Math.round(f)));
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (!on) return;
+    nav.classList.remove('drag'); navDragged = true; setTimeout(() => navDragged = false, 60);
+    const t = TABS[Math.round(f)][0];
+    if (t === tab && !stack.length) renderNav(); else goTab(t);
+  };
+  nav.addEventListener('pointerdown', e => {
+    if (stack.length) return;
+    sx = e.clientX; rect = nav.getBoundingClientRect(); on = false;
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
 }
 function push(name, arg){ stack.push({name, arg}); render(); }
 function pop(){ stack.pop(); render(); }
@@ -520,7 +592,7 @@ V.connect = () => `
   <div class="stack">
     ${tileCard('pink','phone','آیفون','تایپ و یادداشت',{w:168,h:220,inner:140,os:78,cls:'back',style:'right:0;top:40px;transform:rotate(-9deg)'})}
     ${tileCard('green','monitor','کامپیوتر','دریافت و پیست',{w:168,h:220,inner:140,os:78,cls:'back',style:'left:0;top:70px;transform:rotate(8deg)'})}
-    ${tileCard(null,null,'<span class="ltr">@CarizmaFlow</span>','متن · فایل · یادداشت',{w:206,h:262,inner:168,lock:true,style:'left:50%;top:10px;transform:translateX(-50%)',
+    ${tileCard(null,null,'<span class="ltr">@CarizmaFlow</span>','متن، فایل، یادداشت',{w:206,h:262,inner:168,lock:true,style:'left:50%;top:10px;transform:translateX(-50%)',
       content:'<img src="icon-round.png" alt="" style="width:104px;height:104px;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.45)">'})}
   </div>
   <div class="center" style="margin-top:44px"><span class="badge"><b>${I('bolt',13,'currentColor',2,'currentColor')} Flow</b>Carizma</span></div>
@@ -575,8 +647,9 @@ V.type = () => `
     <button class="expand" id="expand" aria-label="تمام‌صفحه">${I('maxi',22)}</button>
     <div class="fchips" id="fchips">${chipsHTML(true)}</div>
     <textarea id="t" dir="auto" placeholder="اینجا بنویس…"></textarea>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-      <span class="cap" id="cnt"></span><span style="flex:1"></span>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
+      <div class="tools"><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button></div>
+      <span class="cap" id="cnt" style="flex:1;text-align:center;white-space:nowrap;overflow:hidden"></span>
       <button class="rb lg keep" data-act="save" style="width:44px;height:44px" aria-label="فقط ذخیره">${I('bookmark',18)}</button>
       <button class="rb lg keep" data-act="enter" style="width:44px;height:44px" aria-label="ارسال و Enter">${I('enter',19)}</button>
       <button class="send keep" data-act="send" aria-label="ارسال">${I('send',23,'currentColor',0,'currentColor')}</button>
@@ -592,9 +665,32 @@ function chipsHTML(small){
 AFTER.type = (_, keep) => {
   const ta = $('#t');
   ta.value = keep ? keep.v : LS.get('draft', '');
-  const cnt = () => $('#cnt').textContent = ta.value ? fa([...ta.value].length) + ' کاراکتر' : '';
   cnt();
-  ta.addEventListener('input', () => { LS.set('draft', ta.value); cnt(); });
+  ta.addEventListener('input', () => { LS.set('draft', ta.value); cnt(); liveSched(); });
+  ta.addEventListener('paste', e => {
+    const seg = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    if (seg) setTimeout(() => pastedFix(seg), 0);
+  });
+  $('#tCopy').onclick = async () => { if (!ta.value) return toast('متنی برای کپی نیست', true); try{ await navigator.clipboard.writeText(ta.value); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
+  $('#tPaste').onclick = async () => {
+    let seg = '';
+    try{ seg = await navigator.clipboard.readText(); }catch(e){ return toast('اجازه‌ی خواندن کلیپ‌بورد داده نشد', true); }
+    if (!seg) return toast('کلیپ‌بورد خالی است', true);
+    const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+    ta.value = ta.value.slice(0, a) + seg + ta.value.slice(b);
+    ta.selectionStart = ta.selectionEnd = a + seg.length;
+    LS.set('draft', ta.value); cnt(); pastedFix(seg);
+  };
+  $('#tClear').onclick = () => {
+    const b = $('#tClear');
+    if (b.classList.contains('undo')){ ta.value = cleared; cleared = ''; }
+    else { if (!ta.value) return; cleared = ta.value; ta.value = ''; }
+    LS.set('draft', ta.value); cnt();
+    const undo = !!cleared;
+    b.classList.toggle('undo', undo); b.innerHTML = I(undo ? 'undo' : 'eraser', 18); bump(b);
+    clearTimeout(clearT);
+    if (undo) clearT = setTimeout(() => { cleared = ''; const x = $('#tClear'); if (x){ x.classList.remove('undo'); x.innerHTML = I('eraser', 18); } }, 5000);
+  };
   ta.addEventListener('focus', () => document.body.classList.add('kb'));
   ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) document.body.classList.remove('kb'); }, 100));
   document.querySelectorAll('[data-opt]').forEach(c => c.onclick = () => {
@@ -645,6 +741,52 @@ async function pcClipboard(){
     ov.querySelector('#cpP').onclick = async () => { try{ await navigator.clipboard.writeText(r.text); toast('✓ کپی شد'); ov.remove(); }catch(e){ toast('کپی نشد؛ متن را نگه دار و Copy را بزن', true); } };
     ov.querySelector('#cpI').onclick = () => { ov.remove(); stack = []; tab = 'type'; render(); const t = $('#t'); t.value += (t.value ? '\n' : '') + r.text; LS.set('draft', t.value); t.dispatchEvent(new Event('input')); };
   }catch(e){ toast(e.message, true); }
+}
+
+// ---------- composer helpers: counter, live correction
+let cleared = '', clearT;
+const cnt = (state) => {
+  const c = $('#cnt'), ta = $('#t'); if (!c || !ta) return;
+  c.classList.toggle('ok', state === 'done');
+  c.innerHTML = state === 'busy' ? '<span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> در حال اصلاح…'
+    : state === 'done' ? '✓ اصلاح شد'
+    : ta.value ? fa([...ta.value].length) + ' کاراکتر' : '';
+  if (state === 'done') setTimeout(() => { const x = $('#cnt'); if (x && x.classList.contains('ok')) cnt(); }, 1800);
+};
+let liveT, liveSeq = 0, cleanText = null;     // cleanText: text that is already spell-checked
+const liveOn = () => (opts.live === 'smart' || opts.live === 'always') && (opts.spell || opts.fluent) && (AI.key || online);
+function liveSched(){ clearTimeout(liveT); liveSeq++; if (liveOn()) liveT = setTimeout(liveRun, 1300); }
+function putText(ta, from, to){                 // swap text in the box without losing the caret
+  const atEnd = ta.selectionStart === ta.value.length;
+  const pos = ta.selectionStart;
+  ta.value = to;
+  const p = atEnd ? to.length : Math.max(0, Math.min(to.length, pos + to.length - from.length));
+  if (document.activeElement === ta) ta.setSelectionRange(p, p);
+  LS.set('draft', to);
+  ta.classList.remove('fixed'); void ta.offsetWidth; ta.classList.add('fixed');
+}
+async function liveRun(){
+  const ta = $('#t'); if (!ta) return;
+  const src = ta.value; if (!src.trim() || src === cleanText) return;
+  const seq = ++liveSeq; cnt('busy');
+  let out;
+  try{ out = await aiFix(src, true, false); }catch(e){ if (seq === liveSeq) cnt(); return; }
+  const now = $('#t');
+  if (seq !== liveSeq || !now || now.value !== src){ return; }      // still typing: try again after the next pause
+  cleanText = out;
+  if (out !== src){ putText(now, src, out); cnt('done'); } else cnt();
+}
+async function pastedFix(seg){                   // pasted text is complete, so it can be fixed (and polished) right away
+  if (opts.live === 'off' || !(opts.spell || opts.fluent) || !(AI.key || online) || !seg.trim()) return;
+  clearTimeout(liveT);
+  const seq = ++liveSeq; cnt('busy');
+  let out;
+  try{ out = await aiFix(seg, opts.spell, opts.fluent); }catch(e){ if (seq === liveSeq){ cnt(); toast(e.message, true); } return; }
+  const ta = $('#t'); if (!ta || seq !== liveSeq) return;
+  const i = ta.value.lastIndexOf(seg); if (i < 0) return;
+  const to = ta.value.slice(0, i) + out + ta.value.slice(i + seg.length);
+  cleanText = opts.fluent ? null : to;
+  if (out !== seg){ putText(ta, ta.value, to); cnt('done'); } else cnt();
 }
 
 // word diff for the review card
@@ -714,18 +856,24 @@ async function doAction(kind, btn){
   if (sendIt && !online) return toast('کامپیوتر در دسترس نیست؛ دکمه‌ی ذخیره را بزن تا در صف بماند', true);
   busy = true; const label = btn.innerHTML;
   try{
-    if (opts.spell || opts.fluent){
+    // smart: plain typing for the PC goes straight through; a note to keep is shown for approval first
+    const ask = opts.live === 'always' ? false : opts.live === 'smart' ? opts.preview && saveIt : opts.preview;
+    const already = !opts.fluent && text === cleanText;          // live correction already did the spelling
+    if ((opts.spell || opts.fluent) && !already){
+      clearTimeout(liveT); liveSeq++;
       btn.innerHTML = '<span class="spin"></span>';
       let fixed = null, err = null;
       try{ fixed = await aiFix(text, opts.spell, opts.fluent); }catch(e){ err = e.message; }
       btn.innerHTML = label;
-      if (err || opts.preview){ ta.blur(); const c = await review(text, fixed, err); if (c === null) return; text = c; }
+      if (ask || (err && saveIt && !sendIt)){ ta.blur(); const c = await review(text, fixed, err); if (c === null) return; text = c; }
+      else if (err) toast('اصلاح نشد؛ متن خودت فرستاده شد', true);
       else text = fixed;
     }
     if (sendIt) await api('/api/type', {text, enter: kind === 'enter'});
     if (saveIt) addNote(text);
     toast(sendIt && saveIt ? '✓ فرستاده و ذخیره شد' : sendIt ? '✓ فرستاده شد' : '✓ ذخیره شد');
-    ta.value = ''; LS.set('draft', ''); ta.dispatchEvent(new Event('input'));
+    if (sendIt){ if (ta.value !== text){ putText(ta, ta.value, text); } cleanText = text; cnt(); }   // the text stays in the box after sending
+    else { ta.value = ''; LS.set('draft', ''); cnt(); }
   }catch(e){ toast(e.message, true); }
   finally{ btn.innerHTML = label; busy = false; }
 }
@@ -736,12 +884,21 @@ Fix ONLY spelling mistakes, typos, wrong or missing half-spaces (نیم‌فاص
 Do not reword, reorder, translate, shorten or add anything. Keep the language exactly as written (Persian, English, Finglish or mixed), keep line breaks, emojis, links and code untouched.
 If nothing needs fixing, return the text unchanged.
 Return JSON: {"text": "<corrected text>"}`;
-const FIX_FLUENT = `You polish text typed on a phone by a Persian-speaking content creator.
-Make it more fluent, clear and complete while keeping the author's meaning, intent, tone and language (Persian stays Persian, English stays English).
-Fix spelling and half-spaces (نیم‌فاصله) too. You may finish a half-written sentence or smooth awkward grammar, but do not add new facts, ideas or claims the author did not imply, and keep roughly the same length.
+const LEVELS = [null,
+  ['نزدیک به متن خودم', 'Change as little as possible: keep the author\'s own words and word order, and only fix grammar and clumsy joins so it reads smoothly. Keep the same length.'],
+  ['تغییر جزئی', 'Make light edits: keep most of the author\'s words and sentence order, smooth only the awkward phrases. Keep the same length.'],
+  ['متعادل', 'Make it more fluent, clear and complete while keeping the author\'s meaning, intent and tone. You may finish a half-written sentence or smooth awkward grammar. Keep roughly the same length.'],
+  ['روان‌تر', 'Rewrite freely where it helps: restructure sentences and choose better words so the meaning comes across clearly and naturally. The length may change a little.'],
+  ['بازنویسی کامل', 'Rewrite it into the clearest, most natural and expressive version that best conveys what the author means, even if few of the original words remain.']];
+const fluentPrompt = () => `You polish text typed on a phone by a Persian-speaking content creator.
+${LEVELS[opts.level || 3][1]}
+Keep the author's language (Persian stays Persian, English stays English). Fix spelling and half-spaces (نیم‌فاصله) too. Do not add new facts, ideas or claims the author did not imply.
 If the text is a prompt for an AI image/video/text tool, keep it a prompt in the same language and only make it clearer and more precise.
 Keep links, code, names and emojis untouched. Keep line breaks where they make sense.
 Return JSON: {"text": "<improved text>"}`;
+const TRANSLATE = `Translate the user's text. If it is mainly Persian, translate it into natural, fluent English; otherwise translate it into natural, fluent Persian.
+Keep the meaning, tone, formatting, line breaks, emojis, links, code and names. If the text is a prompt for an AI image/video tool, keep it a usable prompt.
+Return JSON: {"text": "<translation>"}`;
 const CLASSIFY_PROMPT = `You organise the saved notes of a Persian-speaking Instagram content creator (AI-generated reels, prompts for image/video models, scripts, ideas, links, code, tasks, personal notes).
 Given one note, return JSON exactly like:
 {"category": "...", "title": "...", "summary": "..."}
@@ -773,10 +930,17 @@ async function gemini(system, user){
   txt = txt.trim().replace(/^```(json)?/, '').replace(/```$/, '');
   try{ return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); }catch(e){ throw new Error('پاسخ Gemini قابل خواندن نبود'); }
 }
+async function askAI(system, user){             // the phone's own key first; otherwise the PC's
+  if (AI.key) return gemini(system, user);
+  if (online){
+    try{ return await api('/api/ask', {system, user}, undefined, 70000); }
+    catch(e){ if (!/405|404|خطا 40/.test(e.message)) throw e; throw new Error('برنامه‌ی کامپیوتر قدیمی است؛ کلید Gemini را در تنظیمات گوشی وارد کن'); }
+  }
+  throw new Error('کلید Gemini را در تنظیمات وارد کن');
+}
 async function aiFix(text, spelling, fluent){
-  if (AI.key){ const r = await gemini(fluent ? FIX_FLUENT : FIX_SPELL, text); return String(r.text || '').trim() ? r.text : text; }
-  if (online) return (await api('/api/fix', {text, spelling, fluent}, undefined, 70000)).text;
-  throw new Error('برای اصلاح متن، کلید Gemini را در تنظیمات وارد کن');
+  const r = await askAI(fluent ? fluentPrompt() : FIX_SPELL, text);
+  return String(r.text || '').trim() ? r.text : text;
 }
 async function aiTest(){
   if (AI.key) return (await gemini('Reply with JSON {"reply": "..."} where reply is a very short friendly Persian greeting.', 'سلام')).reply;
@@ -790,7 +954,7 @@ function saveLocal(){ LS.set('notes', notes); LS.set('dels', dels); document.que
 function touch(n){ n.updated = new Date().toISOString(); if (n.sync !== 'new') n.sync = 'dirty'; }
 function rerenderNotes(){
   const cur = stack.length ? stack[stack.length - 1].name : tab;
-  if (['notes','cat','note','search'].includes(cur)) render(); else renderNav();
+  if (['notes','cat','note','search','catlist'].includes(cur)) render(); else renderNav();
 }
 function addNote(text){
   const now = new Date().toISOString();
@@ -870,29 +1034,75 @@ const isNew = n => Date.now() - new Date(n.created) < 86400000;
 // ---------- notes (categories)
 V.notes = () => {
   const cc = catCounts();
-  const hero = cc.slice(0, 3), rest = cc.slice(3);
   const newC = c => notes.filter(n => catOf(n) === c && isNew(n)).length;
-  const sub = c => fa(cc.find(x => x[0] === c)[1]) + ' یادداشت' + (newC(c) ? ' · ' + fa(newC(c)) + ' جدید' : '');
-  const pos = [
-    {w:192,h:250,inner:162,os:94,style:'left:50%;top:6px;transform:translateX(-50%);z-index:2'},
-    {w:158,h:212,inner:132,os:70,cls:'back',style:'right:-4px;top:34px;transform:rotate(-9deg)'},
-    {w:158,h:212,inner:132,os:70,cls:'back',style:'left:-4px;top:52px;transform:rotate(9deg)'}];
+  const sub = c => fa(cc.find(x => x[0] === c)[1]) + ' یادداشت' + (newC(c) ? '، ' + fa(newC(c)) + ' جدید' : '');
   return `
   <div class="top"><button class="rb lg" id="nSearch">${I('search',21)}</button>${pill()}<button class="rb lg" id="nRefresh">${I('refresh',20)}</button></div>
   ${notes.length ? `
-  <div class="stack">${hero.map(([c], i) => { const [p, ic] = catStyle(c); return tileCard(p, ic, esc(c), sub(c), Object.assign({attr:`data-cat="${esc(c)}"`}, pos[i])); }).reverse().join('')}</div>
-  <div class="center" style="margin-top:4px"><span class="badge"><b>${fa(notes.length)}</b>یادداشت</span></div>
-  <div class="h1 center" style="font-size:28px;margin-top:6px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
-  ${rest.length ? `<div class="panel" style="margin-top:14px;padding:2px 16px">${rest.map(([c, n]) =>
-    `<button class="lrow" data-cat="${esc(c)}" style="width:100%;text-align:right">${catOrb(c, 40, '30%')}<div style="flex:1"><div style="font-size:15.5px;font-weight:600">${esc(c)}</div><div class="cap">${fa(n)} یادداشت</div></div>${I('chevl',18,'var(--dim)')}</button>`).join('')}</div>` : ''}
+  <div class="car" id="car">${cc.map(([c], i) => { const [p, ic] = catStyle(c); return tileCard(p, ic, esc(c), sub(c), {w:192,h:250,inner:162,os:94,attr:`data-ci="${i}" data-c="${esc(c)}"`}); }).join('')}</div>
+  <div class="dots" id="dots">${cc.length > 1 && cc.length <= 14 ? cc.map(() => '<i></i>').join('') : ''}</div>
+  <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px"><span class="badge"><b>${fa(notes.length)}</b>یادداشت</span>
+    <button class="chip lg" id="nList" style="height:32px;font-size:12.5px;padding:0 12px">${I('list',15)} همه‌ی دسته‌ها</button></div>
+  <div class="h1 center" style="font-size:28px;margin-top:8px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
   ${unsynced() ? `<div class="cap center" style="margin-top:12px">${fa(unsynced())} تغییر هنوز به کامپیوتر نرسیده؛ با وصل شدن خودکار همگام می‌شود.</div>` : ''}
   ` : `<div class="empty" style="margin-top:60px">${orb('violet',90,'sparkles')}<div style="margin-top:24px" class="h2">هنوز یادداشتی نداری</div>
      <div style="margin-top:6px">در صفحه‌ی تایپ دکمه‌ی ذخیره ${I('bookmark',14)} را بزن، یا «ذخیره هم بشه» را روشن کن.</div></div>`}`;
 };
+let carPos = 0;
+function carousel(){                    // swipe the category cards; the side cards slide in to the middle
+  const car = $('#car'); if (!car) return;
+  const cards = [...car.querySelectorAll('.tile')], dots = [...document.querySelectorAll('#dots i')], n = cards.length, W = 150;
+  let pos = Math.max(0, Math.min(n - 1, Math.round(carPos)));
+  const layout = () => {
+    cards.forEach((el, i) => {
+      const d = i - pos, a = Math.abs(d), c = Math.min(a, 1.5);
+      el.style.transform = `translateX(${-d * W}px) translateY(${c * 26}px) rotate(${d * 8}deg) scale(${1 - c * .15})`;
+      el.style.opacity = a > 2.4 ? 0 : 1 - Math.min(a, 2) * .32;
+      el.style.filter = a < .04 ? 'none' : `blur(${(Math.min(a, 1) * 1.6).toFixed(2)}px)`;
+      el.style.zIndex = String(100 - Math.round(a * 10));
+      el.style.visibility = a > 2.6 ? 'hidden' : '';
+    });
+    const r = Math.round(pos); dots.forEach((x, i) => x.classList.toggle('on', i === r));
+  };
+  const snapTo = i => { pos = carPos = Math.max(0, Math.min(n - 1, i)); car.classList.add('snap'); layout(); };
+  layout(); requestAnimationFrame(() => car.classList.add('snap'));
+  let sx = 0, sy = 0, start = 0, drag = false, decided = false, moved = false, lx = 0, lt = 0, vx = 0;
+  car.addEventListener('pointerdown', e => { sx = lx = e.clientX; sy = e.clientY; start = pos; drag = decided = moved = false; lt = performance.now(); vx = 0; });
+  car.addEventListener('pointermove', e => {
+    if (!e.buttons && e.pointerType === 'mouse') return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!decided){ if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return; decided = true; drag = Math.abs(dx) > Math.abs(dy); if (drag){ car.classList.remove('snap'); car.setPointerCapture?.(e.pointerId); } }
+    if (!drag) return;
+    moved = true;
+    const t = performance.now(); vx = (e.clientX - lx) / Math.max(1, t - lt); lx = e.clientX; lt = t;
+    let p = start + dx / W;                                     // dragging right brings the next card (on the left) in
+    if (p < 0) p *= .3; if (p > n - 1) p = n - 1 + (p - (n - 1)) * .3;
+    pos = p; layout();
+  });
+  const end = () => { if (drag){ snapTo(Math.round(pos + vx * 160 / W)); drag = false; } };
+  car.addEventListener('pointerup', end); car.addEventListener('pointercancel', end);
+  cards.forEach((el, i) => el.addEventListener('click', () => {
+    if (moved){ moved = false; return; }
+    if (i === Math.round(pos)){ carPos = i; push('cat', el.dataset.c); } else snapTo(i);
+  }));
+}
 AFTER.notes = () => {
-  document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => push('cat', el.dataset.cat));
+  carousel();
   $('#nSearch').onclick = () => push('search');
   $('#nRefresh').onclick = () => { refreshNotes(); toast('تازه شد'); };
+  if ($('#nList')) $('#nList').onclick = () => push('catlist');
+};
+V.catlist = () => {
+  const cc = catCounts();
+  return `
+  <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">همه‌ی دسته‌ها</span><span style="width:46px"></span></div>
+  <div class="panel" style="margin-top:8px;padding:2px 16px">${cc.map(([c, n], i) => {
+    const nw = notes.filter(x => catOf(x) === c && isNew(x)).length;
+    return `<button class="lrow" data-cat="${esc(c)}" style="width:100%;text-align:right;--i:${Math.min(i, 14)}">${catOrb(c, 42)}<div style="flex:1"><div style="font-size:15.5px;font-weight:600">${esc(c)}</div><div class="cap">${fa(n)} یادداشت${nw ? '، ' + fa(nw) + ' جدید' : ''}</div></div>${I('chevl',18,'var(--dim)')}</button>`; }).join('')}</div>`;
+};
+AFTER.catlist = () => {
+  $('#back').onclick = pop;
+  document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => push('cat', el.dataset.cat));
 };
 
 // ---------- note cards
@@ -919,7 +1129,7 @@ V.cat = c => {
   <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">${esc(c)}</span><button class="rb lg" id="cSearch">${I('search',21)}</button></div>
   <div class="panel card" style="margin-top:8px;display:flex;gap:14px;align-items:center">
     <div class="inner" style="width:96px;height:96px;flex-shrink:0">${catOrb(c, 58)}</div>
-    <div><div class="h2" style="font-size:20px">${esc(c)}</div><div class="cap" style="margin-top:3px;font-size:13px">${fa(list.length)} یادداشت${last ? ' · آخرین: ' + dayLabel(last).split(' · ')[0] + ' ' + fmtTime(last) : ''}</div>
+    <div><div class="h2" style="font-size:20px">${esc(c)}</div><div class="cap" style="margin-top:3px;font-size:13px">${fa(list.length)} یادداشت${last ? '، آخرین: ' + dayShort(last) + ' ' + fmtTime(last) : ''}</div>
       <button class="chip on lg" id="cNew" style="height:30px;font-size:12px;margin-top:8px">${I('plus',13,'currentColor',2.4)} یادداشت جدید</button></div>
   </div>
   ${list.length ? grouped(list) : '<div class="empty">این دسته خالی است.</div>'}`;
@@ -945,6 +1155,22 @@ AFTER.search = () => {
 };
 
 // ---------- note detail
+const TR = LS.get('tr', {});        // id -> {src, text}
+const showTr = {};
+const shown = n => showTr[n.id] && TR[n.id] && TR[n.id].src === n.text ? TR[n.id].text : n.text;
+async function toggleTr(n){
+  if (showTr[n.id]){ showTr[n.id] = false; render(); $('#nText').classList.add('swap'); return; }
+  if (!(TR[n.id] && TR[n.id].src === n.text)){
+    const b = $('#nTr .rb'); b.innerHTML = '<span class="spin"></span>';
+    try{
+      const r = await askAI(TRANSLATE, n.text);
+      TR[n.id] = {src: n.text, text: String(r.text || '').trim() || n.text};
+      for (const k of Object.keys(TR)) if (!notes.some(x => x.id === k)) delete TR[k];
+      LS.set('tr', TR);
+    }catch(e){ b.innerHTML = I('translate', 19); return toast(e.message, true); }
+  }
+  showTr[n.id] = true; render(); const t = $('#nText'); if (t) t.classList.add('swap');
+}
 V.note = id => {
   const n = notes.find(x => x.id === id);
   if (!n) return `<div class="top"><button class="rb lg" id="back">${I('back',22)}</button></div><div class="empty">یادداشت پیدا نشد.</div>`;
@@ -957,17 +1183,23 @@ V.note = id => {
   <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
-    <div dir="auto" style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text">${esc(n.text)}</div>
+    ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + ' ترجمه</b></span>' : ''}
+    <div class="ntext" id="nText" dir="auto" style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text">${esc(shown(n))}</div>
   </div>
   <button class="cta" id="nSend" style="margin-top:14px">ارسال به کامپیوتر ${I('chevl',20,'currentColor',2.4)}</button>
-  <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;font-size:14px;color:var(--muted)">
-    <button id="nCopy">کپی</button><span style="width:1px;background:var(--sep)"></span><button id="nEdit">ویرایش</button><span style="width:1px;background:var(--sep)"></span><button id="nAI">دسته‌بندی دوباره</button><span style="width:1px;background:var(--sep)"></span><button id="nDel" style="color:#FF453A">حذف</button></div>`;
+  <div class="acts">
+    <button id="nCopy"><span class="rb lg">${I('copy',19)}</span>کپی</button>
+    <button id="nTr"><span class="rb lg">${I(shown(n) !== n.text ? 'undo' : 'translate',19)}</span>${shown(n) !== n.text ? 'اورجینال' : 'ترجمه'}</button>
+    <button id="nEdit"><span class="rb lg">${I('edit',19)}</span>ویرایش</button>
+    <button id="nAI"><span class="rb lg">${I('sparkles',19)}</span>دسته‌بندی</button>
+    <button id="nDel" class="del"><span class="rb lg">${I('trash',19)}</span>حذف</button></div>`;
 };
 AFTER.note = id => {
   $('#back').onclick = pop;
   const n = notes.find(x => x.id === id); if (!n) return;
-  $('#nSend').onclick = async () => { if (!online) return toast('کامپیوتر در دسترس نیست', true); try{ await api('/api/type', {text: n.text, enter: false}); toast('✓ فرستاده شد'); }catch(e){ toast(e.message, true); } };
-  $('#nCopy').onclick = async () => { try{ await navigator.clipboard.writeText(n.text); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
+  $('#nSend').onclick = async () => { if (!online) return toast('کامپیوتر در دسترس نیست', true); try{ await api('/api/type', {text: shown(n), enter: false}); toast('✓ فرستاده شد'); }catch(e){ toast(e.message, true); } };
+  $('#nCopy').onclick = async () => { try{ await navigator.clipboard.writeText(shown(n)); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
+  $('#nTr').onclick = () => toggleTr(n);
   $('#nEdit').onclick = () => editNote(n);
   $('#nAI').onclick = () => reclassify(n);
   $('#nDel').onclick = async () => {
@@ -1011,7 +1243,7 @@ V.files = () => `
   <div class="top"><span style="width:46px"></span>${pill()}<span style="width:46px"></span></div>
   <div class="h1" style="margin-top:12px">فایل‌ها<br><span class="lt">بدون واسطه.</span></div>
   <div style="position:relative;height:212px;margin-top:16px">
-    ${tileCard('cyan','upload','به کامپیوتر','عکس · ویدیو · فایل',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="toPC"',style:'right:0;top:0'})}
+    ${tileCard('cyan','upload','به کامپیوتر','عکس، ویدیو، فایل',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="toPC"',style:'right:0;top:0'})}
     ${tileCard('green','download','از کامپیوتر', outbox.length ? fa(outbox.length) + ' فایل' : 'پوشه‌ی «به گوشی»',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="fromPC"',style:'left:0;top:0'})}
   </div>
   <div id="ups">${uploadsHTML()}</div>
@@ -1021,10 +1253,10 @@ function uploadsHTML(){
   const done = uploads.filter(u => u.state === 'done').length;
   const total = uploads.reduce((a, u) => a + u.size, 0), sent = uploads.reduce((a, u) => a + u.size * (u.state === 'done' ? 1 : u.p), 0);
   return `<div class="panel" style="margin-top:14px;padding:12px 16px 4px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="h2" style="font-size:15.5px">${done === uploads.length ? 'ارسال شد' : 'در حال ارسال'}</span><span class="cap" style="flex:1">${fa(done)} از ${fa(uploads.length)} · ${fa(Math.round(sent / total * 100))}٪</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="h2" style="font-size:15.5px">${done === uploads.length ? 'ارسال شد' : 'در حال ارسال'}</span><span class="cap" style="flex:1">${fa(done)} از ${fa(uploads.length)}، ${fa(Math.round(sent / total * 100))}٪</span>
       ${uploads.some(u => u.state === 'done' || u.state === 'err') ? `<button class="chip lg" id="upClear" style="height:30px;font-size:12px;padding:0 12px">${I('trash',13)} پاک کردن</button>` : ''}</div>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${sent / total * 100}%"></i></div>
-    ${uploads.slice(0, 8).map(u => { const [ic, p] = fileKind(u.name); return `<div class="lrow" style="padding:10px 0">${orb(p,38,ic,'12px')}<div style="flex:1;min-width:0"><div class="ltr" style="font-size:14px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</div><div class="cap">${fmtSize(u.size)} · ${u.state === 'done' ? 'رسید' : u.state === 'err' ? 'ناموفق' : u.state === 'wait' ? 'در صف' : fa(Math.round(u.p * 100)) + '٪'}</div></div>${
+    ${uploads.slice(0, 8).map(u => { const [ic, p] = fileKind(u.name); return `<div class="lrow" style="padding:10px 0">${orb(p,38,ic,'12px')}<div style="flex:1;min-width:0"><div class="ltr" style="font-size:14px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</div><div class="cap">${fmtSize(u.size)}، ${u.state === 'done' ? 'رسید' : u.state === 'err' ? 'ناموفق' : u.state === 'wait' ? 'در صف' : fa(Math.round(u.p * 100)) + '٪'}</div></div>${
       u.state === 'done' ? `<span style="width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--priTxt);display:flex;align-items:center;justify-content:center">${I('check',14,'currentColor',3)}</span>` :
       u.state === 'err' ? `<span style="color:#FF453A">${I('x',20)}</span>` :
       `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" stroke="var(--sep)" stroke-width="3" fill="none"/><circle cx="14" cy="14" r="11" stroke="var(--txt)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="${69.1 * (1 - u.p)}" transform="rotate(-90 14 14)"/></svg>`}</div>`; }).join('')}
@@ -1110,7 +1342,7 @@ function getFile(f, slot){
   if (f.size > 300 * 1048576){ window.open(link + '&dl=1', '_blank'); return; }
   slot.innerHTML = `<div style="margin-top:14px"><div class="bar"><i></i></div><div class="cap" style="font-size:11px;margin-top:6px">در حال دریافت…</div></div>`;
   const x = new XMLHttpRequest(); x.open('GET', link); x.responseType = 'blob';
-  x.onprogress = e => { if (e.lengthComputable){ slot.querySelector('i').style.width = (e.loaded / e.total * 100) + '%'; slot.querySelector('.cap').textContent = 'در حال دریافت · ' + fa(Math.round(e.loaded / e.total * 100)) + '٪'; } };
+  x.onprogress = e => { if (e.lengthComputable){ slot.querySelector('i').style.width = (e.loaded / e.total * 100) + '%'; slot.querySelector('.cap').textContent = 'در حال دریافت، ' + fa(Math.round(e.loaded / e.total * 100)) + '٪'; } };
   x.onerror = () => { toast('دریافت ناموفق بود', true); render(); };
   x.onload = () => {
     if (x.status !== 200){ toast('دریافت ناموفق بود', true); return render(); }
@@ -1135,7 +1367,10 @@ async function loadSettings(){
   const cur = stack.length ? stack[stack.length - 1].name : tab;
   if (cur === 'set' && JSON.stringify([settings, cats]) !== was) render();
 }
-const MODELS = [['gemini-3.5-flash-lite','Flash-Lite 3.5','سریع و ارزان (پیشنهادی)'],['gemini-3.8-flash','Flash 3.8','دقیق‌تر']];
+const MODELS = [['gemini-3.5-flash-lite','Flash-Lite 3.5','سریع و ارزان (پیشنهادی)'],['gemini-3.8-flash','Flash 3.8','دقیق‌تر'],['gemini-4-hydrogen','Hydrogen 4','نسل ۴؛ سریع و باهوش‌تر، کمی گران‌تر']];
+const LIVE = [['off','خاموش','اصلاح فقط موقع ارسال انجام می‌شود.'],['paste','فقط متن پیست‌شده','متنی که پیست می‌کنی همان لحظه اصلاح می‌شود.'],
+  ['smart','هوشمند','املا همزمان با نوشتن اصلاح می‌شود و متن پیست‌شده فوراً. تایپ برای کامپیوتر بدون سؤال می‌رود؛ برای یادداشتی که ذخیره می‌کنی، اول تأیید می‌خواهد.'],
+  ['always','همیشه، بدون سؤال','مثل هوشمند، ولی هیچ‌وقت تأیید نمی‌خواهد.']];
 const THEMES = [['auto','خودکار'],['light','روشن'],['dark','تیره']];
 V.set = () => {
   const s = settings;
@@ -1145,7 +1380,7 @@ V.set = () => {
   const th = Math.max(0, THEMES.findIndex(t => t[0] === opts.theme));
   return `
   <div class="top"><span style="width:46px"></span><span class="tt">تنظیمات</span><span style="width:46px"></span></div>
-  <div style="position:relative;height:206px;margin-top:2px">${tileCard('violet','eyes','<span class="ltr">Gemini</span>', AI.key ? 'آماده · <span class="ltr">' + esc(model) + '</span>' : viaPC ? 'از طریق کامپیوتر' : 'کلید وارد نشده',{w:176,h:206,inner:128,os:76,style:'left:50%;transform:translateX(-50%)'})}</div>
+  <div style="position:relative;height:206px;margin-top:2px">${tileCard('violet','eyes','<span class="ltr">Gemini</span>', AI.key ? 'آماده، <span class="ltr">' + esc(model) + '</span>' : viaPC ? 'از طریق کامپیوتر' : 'کلید وارد نشده',{w:176,h:206,inner:128,os:76,style:'left:50%;transform:translateX(-50%)'})}</div>
   <div class="center" style="margin-top:14px"><span class="badge"><b>AI</b>دستیار هوشمند</span></div>
   <div class="panel" style="margin-top:14px;padding:2px 16px">
     ${row('sKey','key','کلید API', AI.key ? '<span class="ltr">…' + esc(AI.key.slice(-4)) + '</span>' : viaPC ? 'فقط روی کامپیوتر' : 'وارد نشده')}
@@ -1155,7 +1390,13 @@ V.set = () => {
   <div class="panel" style="margin-top:10px;padding:2px 16px">
     <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">دسته‌بندی و تیتر خودکار</div><div class="cap">برای هر یادداشت ذخیره‌شده</div></div><button class="sw ${AI.auto ? 'on' : ''}" id="sAuto"></button></div>
     <div class="lrow"><div style="flex:1"><div style="font-size:15px;font-weight:500">پیش‌نمایش اصلاح</div><div class="cap">قبل از ارسال نشانم بده</div></div><button class="sw ${opts.preview ? 'on' : ''}" id="sPrev"></button></div>
+    ${row('sLive','bolt','اصلاح لحظه‌ای', (LIVE.find(x => x[0] === opts.live) || LIVE[2])[1])}
     ${row('sCats','folder','دسته‌ها', fa(cats.length))}
+  </div>
+  <div class="panel" style="margin-top:10px;padding:14px 16px 10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">میزان روان‌سازی</span><span class="cap lvl" id="lvlName" style="font-size:13.5px;color:var(--txt)">${LEVELS[opts.level][0]}</span></div>
+    <input type="range" class="range" id="sLevel" min="1" max="5" step="1" value="${opts.level}" style="--p:${(opts.level - 1) * 25}%">
+    <div style="display:flex;justify-content:space-between" class="cap"><span>نزدیک به متن خودم</span><span>بیشترین روانی</span></div>
   </div>
   <div class="panel" style="margin-top:10px;padding:12px 16px">
     <div style="font-size:15px;font-weight:500;margin-bottom:10px">ظاهر</div>
@@ -1166,7 +1407,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow · نسخه‌ی ۹${K ? ' · کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۰${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   const pcSave = body => online ? api('/api/settings', body).then(x => { settings = x; }).catch(() => {}) : Promise.resolve();
@@ -1194,6 +1435,16 @@ AFTER.set = () => {
   $('#sTest').onclick = async () => { toast('در حال تست…'); try{ toast('✓ Gemini: ' + await aiTest()); }catch(e){ toast(e.message, true); } };
   $('#sAuto').onclick = e => { AI.auto = !AI.auto; saveAI(); flip(e.currentTarget, AI.auto); pcSave({autoAI: AI.auto}); };
   $('#sPrev').onclick = e => { opts.preview = !opts.preview; LS.set('opts', opts); flip(e.currentTarget, opts.preview); };
+  $('#sLive').onclick = () => {
+    const ov = sheet(`<div class="tt center">اصلاح لحظه‌ای</div><div class="cap center" style="margin:6px 0 12px">وقتی «املا» یا «روان‌سازی» روشن است</div>
+      <div class="panel" style="padding:2px 16px">${LIVE.map(([k, t, d]) => `<button class="lrow" data-l="${k}" style="width:100%;text-align:right"><div style="flex:1"><div style="font-size:15.5px;font-weight:600">${t}</div><div class="cap" style="line-height:1.8;margin-top:2px">${d}</div></div>${opts.live === k ? I('check',19) : ''}</button>`).join('')}</div>`);
+    ov.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { opts.live = b.dataset.l; LS.set('opts', opts); ov.remove(); render(); toast('✓ ' + (LIVE.find(x => x[0] === opts.live) || [])[1]); });
+  };
+  const lv = $('#sLevel');
+  lv.oninput = () => {
+    const v = +lv.value; lv.style.setProperty('--p', (v - 1) * 25 + '%');
+    if (v !== opts.level){ opts.level = v; LS.set('opts', opts); const nm = $('#lvlName'); nm.textContent = LEVELS[v][0]; nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); }
+  };
   const seg = $('#sTheme');
   seg.querySelectorAll('button').forEach((b, i) => b.onclick = () => {
     seg.querySelector('.thumb').style.transform = `translateX(${-i * 100}%)`;
