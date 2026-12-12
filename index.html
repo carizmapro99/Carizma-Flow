@@ -341,7 +341,7 @@ function setOnline(v){
   document.querySelectorAll('.pill').forEach(p => { p.classList.toggle('on', v); const l = p.querySelector('.pl'); if (l) l.textContent = pillText(); });
   if (v && !was){ flush(); loadSettings(); }
 }
-const pillText = () => online ? pcName : (queue.length ? 'آفلاین · ' + fa(queue.length) + ' در صف' : 'آفلاین');
+const pillText = () => online ? pcName : !PC || !K ? 'اتصال به کامپیوتر' : (queue.length ? 'آفلاین · ' + fa(queue.length) + ' در صف' : 'آفلاین');
 const pill = () => `<span class="chip pill lg ${online ? 'on' : ''}"><span class="pl ltr">${esc(pillText())}</span><span class="dot"></span></span>`;
 async function ping(){
   if (document.hidden || !PC || !K) return;
@@ -359,6 +359,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) ping
 
 // =====================================================================  navigation
 const TABS = [['type','keyboard','تایپ'],['notes','note','یادداشت‌ها'],['files','folder','فایل‌ها'],['set','gear','تنظیمات']];
+document.addEventListener('click', e => { if (e.target.closest('.pill') && !online) showConnect(); });
 function renderNav(){
   $('#nav').innerHTML = TABS.map(([k,i,l]) => `<button data-t="${k}" class="${tab===k && !stack.length ? 'act' : ''}">${I(i,22)}<span>${l}</span>${k==='notes' && queue.length ? '<span class="bd"></span>' : ''}</button>`).join('');
   $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { stack = []; tab = b.dataset.t; render(); if (tab === 'notes') refreshNotes(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings(); });
@@ -423,10 +424,12 @@ V.connect = () => `
       <input id="cK" class="ltr" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:150px;border:0;outline:0;background:none;font-size:17px;font-weight:600;letter-spacing:5px;text-align:left"></div>
   </div>
   <button class="cta" id="cGo" style="margin-top:14px">اتصال ${I('chevl',20,'currentColor',2.4)}</button>
-  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.</div>`;
+  <button class="dark lg" id="cSkip" style="width:100%;margin-top:10px;flex:none">فعلاً بدون اتصال ادامه بده</button>
+  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.<br>بدون اتصال هم می‌توانی یادداشت بنویسی؛ بعداً خودکار به کامپیوتر می‌رود.</div>`;
 AFTER.connect = () => {
   if ($('#cPC')) $('#cPC').value = pcShort();
   $('#cK').value = K;
+  $('#cSkip').onclick = () => { LS.set('skip', true); stack = []; tab = 'type'; render(); toast('حالت آفلاین — هر وقت خواستی از تنظیمات وصل شو'); };
   $('#cGo').onclick = async () => {
     K = faDigits($('#cK').value.trim());
     if (!SAME) PC = normPC(faDigits($('#cPC').value));
@@ -434,7 +437,7 @@ AFTER.connect = () => {
     keepURL();
     $('#cGo').innerHTML = '<span class="spin"></span>';
     await ping();
-    if (online){ stack = []; render(); toast('✓ وصل شد'); }
+    if (online){ LS.set('skip', false); stack = []; render(); toast('✓ وصل شد'); }
     else { $('#cGo').innerHTML = 'اتصال ' + I('chevl',20,'currentColor',2.4); toast('وصل نشد؛ آدرس، وای‌فای و گواهی را بررسی کن', true); }
   };
 };
@@ -965,7 +968,7 @@ document.addEventListener('touchstart', e => {
 }, {passive:true});
 // =====================================================================  start
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (!K || !PC) showConnect(); else render();
+if ((!K || !PC) && !LS.get('skip', false)) showConnect(); else render();
 ping().then(() => { if (online){ refreshNotes(); loadOutbox(); } });
 </script>
 </body>
