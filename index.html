@@ -167,13 +167,31 @@ textarea.field{resize:vertical;line-height:1.8}
 .nav button.act svg{animation:pop .5s var(--spring)}
 .navs svg{animation:swap .45s var(--spring)}
 @keyframes swap{from{opacity:0;transform:rotate(-120deg) scale(.5)}}
-.view.in-tab{animation:vtab .45s var(--ease) both}
+.view.in-tab{animation:vtab .3s var(--ease) both}
 .view.in-fwd{animation:vfwd .42s var(--ease) both}
 .view.in-back{animation:vback .42s var(--ease) both}
-@keyframes vtab{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes vtab{from{opacity:0}}
+/* each block of a tab comes in on its own, one after another */
+.view.in-tab>.en{animation:enter .55s var(--ease) both;animation-delay:calc(var(--d,0) * 45ms + 30ms + var(--t0,0ms))}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+.view.in-tab>.comp.en{animation:compIn .7s cubic-bezier(.2,.9,.25,1.04) both;animation-delay:calc(90ms + var(--t0,0ms))}
+@keyframes compIn{from{opacity:0;transform:translateY(40px) scale(.93)}}
+.view>.comp.en.full{animation:grow .42s var(--spring)!important}
+.view.in-tab>.keys.en{animation:none}
+.view.in-tab>.keys.en>button{animation:keyIn .5s var(--spring) both;animation-delay:calc(var(--k,0) * 40ms + 260ms + var(--t0,0ms))}
+@keyframes keyIn{from{opacity:0;transform:translateY(14px) scale(.8)}}
+.view.in-tab>.car.en{animation:carIn .65s var(--ease) both;animation-delay:calc(40ms + var(--t0,0ms))}
+@keyframes carIn{from{opacity:0;transform:scale(.86)}}
+.view.in-tab>.en .from-r{animation:fromR .65s var(--spring) both;animation-delay:calc(80ms + var(--t0,0ms))}
+.view.in-tab>.en .from-l{animation:fromL .65s var(--spring) both;animation-delay:calc(140ms + var(--t0,0ms))}
+@keyframes fromR{from{opacity:0;transform:translateX(70px) rotate(5deg)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-70px) rotate(-5deg)}}
+/* after a swipe the page is already on screen: only a soft settle */
+.view.settle>.en{animation:settle .45s var(--ease) both;animation-delay:calc(var(--d,0) * 25ms + var(--t0,0ms))}
+@keyframes settle{from{transform:translateY(7px)}}
 @keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
 @keyframes vback{from{opacity:0;transform:translateX(40px)}}
-.view.in-tab .note,.view.in-fwd .note,.view.in-back .note,.view.in-tab .fcard,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
+.view.in-tab .note,.view.in-fwd .note,.view.in-back .note,.view.in-tab .fcard,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms + var(--t0,0ms))}
 .view.in-tab .stack .tile,.view.in-fwd .stack .tile{animation:fadein .6s var(--ease) both;animation-delay:.05s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @keyframes fadein{from{opacity:0}}
@@ -228,6 +246,32 @@ textarea.field{resize:vertical;line-height:1.8}
 .ntext.swap{animation:swapin .45s var(--ease)}
 @keyframes swapin{from{opacity:0;transform:translateY(8px)}}
 .acts button.off{opacity:.35}
+/* attachments */
+.atts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.att{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--inner);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  box-shadow:inset 0 0 0 .5px var(--rim);transition:transform .25s var(--ease)}
+.att:active{transform:scale(.95)}
+.att img.th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.att img.th.ok{opacity:1}
+.att .an{font-size:10.5px;color:var(--muted);max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate}
+.att .ab{position:absolute;bottom:6px;left:6px;height:20px;padding:0 7px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;font-weight:600;display:flex;align-items:center;gap:3px;z-index:2}
+.att .as{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2}
+.att.add{background:var(--btn);color:var(--muted)}
+.att.in{animation:pop .45s var(--spring)}
+.dstrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:4px;scrollbar-width:none}
+.dstrip::-webkit-scrollbar{display:none}
+.dstrip .att{width:62px;height:62px;flex-shrink:0;border-radius:15px;aspect-ratio:auto}
+.dstrip .att .an{font-size:9px}
+.dstrip .att .as{top:3px;right:3px;width:20px;height:20px}
+.viewer{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.94);display:flex;flex-direction:column;animation:fi .25s}
+.viewer.out{animation:fo .25s forwards}
+.viewer .vbody{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 10px;color:#fff}
+.viewer .vbody img,.viewer .vbody video{max-width:100%;max-height:100%;border-radius:14px;animation:grow .4s var(--spring)}
+.viewer .vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;color:#fff}
+.viewer .vacts{display:flex;justify-content:space-around;padding:10px 10px calc(var(--sb) + 14px);color:#fff}
+.viewer .vacts button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:rgba(255,255,255,.75)}
+.viewer .vacts .rb{background:rgba(255,255,255,.12);color:#fff}
+.viewer .vacts button.on .rb{background:#fff;color:#000}
 
 /* iOS home-screen: size from the top with the real screen height */
 html.sa,html.sa body{height:var(--H)}
@@ -303,6 +347,9 @@ const P = {
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   eraser:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7M5 11l9 9"/>',
   translate:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1"/><path d="m22 22-5-10-5 10M14 18h6"/>',
+  attach:'<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  share:'<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
   wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>'
 };
 const I = (n, s = 22, c = 'currentColor', w = 1.8, fill = 'none') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.note}</svg>`;
@@ -530,7 +577,7 @@ function spring(from, to, v0, step, done, k = 190, c = 25){
 }
 let navDragged = false, skipAnim = false;
 function navDrag(nav){                 // finger on the bar: the pill AND the pages follow it 1:1
-  let sx = 0, rect = null, on = false, f = 0, start = 0, pages = null, stop = null, samples = [];
+  let sx = 0, rect = null, on = false, f = 0, start = 0, pages = null, stop = null, samples = [], downAt = 0;
   const ind = nav.querySelector('.nav-ind'), btns = [...nav.querySelectorAll('button')];
   const place = () => {
     ind.style.transform = `translateX(${-f * 100}%)`;
@@ -574,14 +621,20 @@ function navDrag(nav){                 // finger on the bar: the pill AND the pa
     if (!on) return;
     navDragged = true; setTimeout(() => navDragged = false, 60);
     const [f0, t0] = samples[0], [f1, t1] = samples[samples.length - 1];
-    const v = (f1 - f0) / Math.max(1, t1 - t0) * 1000;          // tabs per second
-    const t = Math.max(0, Math.min(TABS.length - 1, Math.round(f + v * .12)));
-    stop = spring(f, t, v, x => { f = x; place(); }, () => finish(t), 220, 30);
+    let v = (f1 - f0) / Math.max(1, t1 - t0) * 1000;            // tabs per second
+    const flick = performance.now() - downAt < 300 && Math.abs(f - start) < 1.5;
+    // quick flick: exactly one tab in its direction, pulled in like a magnet.
+    // held drag: it followed the finger freely; on release it rests on the nearest tab, no throw.
+    let t = flick ? start + Math.sign(f - start) : Math.round(f);
+    t = Math.max(0, Math.min(TABS.length - 1, t));
+    const K = 230, W0 = Math.sqrt(K), room = Math.abs(t - f) * W0 * .9;  // never fast enough to overshoot into the next tab
+    v = flick && Math.sign(v) === Math.sign(t - f) ? Math.sign(v) * Math.min(Math.abs(v), room) : 0;
+    stop = spring(f, t, v, x => { f = x; place(); }, () => finish(t), K, 2 * W0);
   };
   nav.addEventListener('pointerdown', e => {
     if (stack.length || pages) return;
     sx = e.clientX; rect = nav.getBoundingClientRect(); on = false;
-    start = f = TABS.findIndex(t => t[0] === tab); samples = [[f, performance.now()]];
+    start = f = TABS.findIndex(t => t[0] === tab); samples = [[f, performance.now()]]; downAt = performance.now();
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
 }
@@ -590,17 +643,21 @@ function pop(){ stack.pop(); render(); }
 function render(){
   const cur = stack.length ? stack[stack.length - 1] : {name: tab};
   const key = cur.name + ':' + (cur.arg ?? '') + ':' + stack.length;
-  const anim = skipAnim || key === lastKey ? '' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
+  const anim = key === lastKey ? '' : skipAnim ? 'settle' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
   skipAnim = false;
   lastKey = key; lastDepth = stack.length;
   let cls = anim, delay = '';
   if (anim){ lastAnim = anim; animAt = performance.now(); }
-  else if (performance.now() - animAt < 450){ cls = lastAnim; delay = `animation-delay:${-Math.round(performance.now() - animAt)}ms`; }
+  else if (performance.now() - animAt < 900){ const el = Math.round(performance.now() - animAt); cls = lastAnim; delay = `animation-delay:${-el}ms;--t0:${-el}ms`; }
   const html = (V[cur.name] || V.type)(cur.arg);
   const keep = cur.name === 'type' && $('#t') ? {v: $('#t').value} : null;
   const scroll = !anim && $('#view') ? $('#view').scrollTop : 0;   // a refresh keeps your place
   $('#app').innerHTML = `<section class="view show ${stack.length ? 'sub' : ''} ${cls}" id="view" style="${delay}">${html}</section>`;
   if (scroll) $('#view').scrollTop = scroll;
+  if (cls === 'in-tab' || cls === 'settle'){
+    [...$('#view').children].forEach((el, i) => { el.classList.add('en'); el.style.setProperty('--d', Math.min(i, 10)); });
+    const keys = $('#view .keys'); if (keys) [...keys.children].forEach((b, i) => b.style.setProperty('--k', i));
+  }
   renderNav();
   const showNav = !stack.length;
   $('#nav').style.display = $('#navs').style.display = $('.fade').style.display = showNav ? '' : 'none';
@@ -696,8 +753,9 @@ V.type = () => `
     <button class="expand" id="expand" aria-label="تمام‌صفحه">${I('maxi',22)}</button>
     <div class="fchips" id="fchips">${chipsHTML(true)}</div>
     <textarea id="t" dir="auto" placeholder="اینجا بنویس…"></textarea>
+    <div class="dstrip" id="dstrip" style="${draftAtt.length ? '' : 'display:none'}">${draftAtt.map(a => attTile(a, true)).join('')}</div>
     <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
-      <div class="tools"><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button></div>
+      <div class="tools"><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button><button class="tl" id="tAtt" aria-label="پیوست">${I('attach',18)}</button></div>
       <span class="cap" id="cnt" style="flex:1;text-align:center;white-space:nowrap;overflow:hidden"></span>
       <button class="rb lg keep" data-act="save" style="width:44px;height:44px" aria-label="فقط ذخیره">${I('bookmark',18)}</button>
       <button class="rb lg keep" data-act="polish" style="width:44px;height:44px" aria-label="فقط روان کن">${I('sparkles',19)}</button>
@@ -752,6 +810,8 @@ AFTER.type = (_, keep) => {
     b.addEventListener('click', run);
   });
   $('#expand').onclick = () => toggleFull();
+  $('#tAtt').onclick = () => pickAtt(null);
+  bindDraftAtt();
   $('#pcClip').onclick = $('#pcClip2').onclick = pcClipboard;
   $('#thBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 };
@@ -947,16 +1007,17 @@ async function doAction(kind, btn){
   if (busy) return;
   if (kind === 'polish') return polish();
   const ta = $('#t'); let text = ta.value;
-  if (!text.trim()) return toast('چیزی ننوشتی', true);
+  if (!text.trim() && !draftAtt.length) return toast('چیزی ننوشتی', true);
+  if (!text.trim()) kind = 'save';                                  // only files: they can only be kept as a note
   const sendIt = kind === 'send' || kind === 'enter';
-  const saveIt = kind === 'save' || (sendIt && opts.saveAlso);
+  const saveIt = kind === 'save' || (sendIt && (opts.saveAlso || draftAtt.length > 0));
   if (sendIt && !online) return toast('کامپیوتر در دسترس نیست؛ دکمه‌ی ذخیره را بزن تا در صف بماند', true);
   busy = true; const label = btn.innerHTML;
   try{
     // smart: plain typing for the PC goes straight through; a note to keep is shown for approval first
     const ask = opts.live === 'always' ? false : opts.live === 'smart' ? opts.preview && saveIt : opts.preview;
     const already = !opts.fluent && text === cleanText;          // live correction already did the spelling
-    if ((opts.spell || opts.fluent) && !already){
+    if ((opts.spell || opts.fluent) && !already && text.trim()){
       clearTimeout(liveT); liveSeq++;
       btn.innerHTML = '<span class="spin"></span>';
       let fixed = null, err = null;
@@ -967,7 +1028,7 @@ async function doAction(kind, btn){
       else text = fixed;
     }
     if (sendIt) await api('/api/type', {text, enter: kind === 'enter'});
-    if (saveIt) addNote(text);
+    if (saveIt){ addNote(text, draftAtt); draftAtt = []; saveDraftAtt(); const st = $('#dstrip'); if (st){ st.innerHTML = ''; st.style.display = 'none'; } }
     toast(sendIt && saveIt ? '✓ فرستاده و ذخیره شد' : sendIt ? '✓ فرستاده شد' : '✓ ذخیره شد');
     if (sendIt){ if (ta.value !== text){ putText(ta, ta.value, text); } cleanText = text; cnt(); }   // the text stays in the box after sending
     else { ta.value = ''; LS.set('draft', ''); cnt(); }
@@ -1064,17 +1125,18 @@ function rerenderNotes(){
   const cur = stack.length ? stack[stack.length - 1].name : tab;
   if (['notes','cat','note','search','catlist'].includes(cur)) render(); else renderNav();
 }
-function addNote(text){
+function addNote(text, att = []){
   const now = new Date().toISOString();
-  const n = {id: uid(), text, title: '', category: '', summary: '', created: now, updated: now, pinned: false, ai: 'off', sync: 'new'};
+  const n = {id: uid(), text, title: text.trim() ? '' : (att[0] ? att[0].name : ''), category: '', summary: '', created: now, updated: now, pinned: false, ai: 'off', sync: 'new', att: att.slice()};
+  att.forEach(a => queueAtt(a.id));
   notes.unshift(n); saveLocal(); renderNav();
-  if (AI.key && AI.auto) classifyLocal(n.id); else sync();
+  if (AI.key && AI.auto && text.trim()) classifyLocal(n.id); else sync();
 }
 async function classifyLocal(id){
   let n = notes.find(x => x.id === id); if (!n) return;
   n.ai = 'pending'; n.aiError = ''; saveLocal(); rerenderNotes();
   let res = null, err = null;
-  try{ res = await gemini(CLASSIFY_PROMPT.replace('%s', cats.join('، ')), n.text.slice(0, 12000)); }catch(e){ err = e.message; }
+  try{ res = await gemini(CLASSIFY_PROMPT.replace('%s', cats.join('، ')), n.text.slice(0, 12000) + ((n.att || []).length ? '\n[فایل‌های پیوست: ' + n.att.map(a => a.name).join('، ') + ']' : '')); }catch(e){ err = e.message; }
   n = notes.find(x => x.id === id); if (!n) return;
   if (err){ n.ai = 'error'; n.aiError = err; }
   else {
@@ -1104,7 +1166,7 @@ async function sync(){
     }
     for (const n of notes.filter(x => x.sync && x.ai !== 'pending')){
       const stamp = n.updated;
-      const body = {id: n.id, text: n.text, title: n.title, category: n.category, summary: n.summary, pinned: n.pinned, created: n.created, ai: n.ai === 'done' ? 'done' : ''};
+      const body = {id: n.id, text: n.text, title: n.title, category: n.category, summary: n.summary, pinned: n.pinned, created: n.created, ai: n.ai === 'done' ? 'done' : '', att: n.att || []};
       let saved = null;
       if (n.sync === 'dirty'){ try{ saved = await api('/api/notes/' + n.id, body, 'PUT'); }catch(e){ if (!notFound(e)) throw e; } }
       if (!saved) saved = await api('/api/notes', body);
@@ -1119,15 +1181,17 @@ async function sync(){
     for (const n of notes){
       const p = pc.get(n.id);
       if (n.sync || !p){ if (!p) n.sync = n.sync || 'new'; out.push(n); }   // a PC that lacks it gets it again
-      else out.push(p);
+      else { for (const k of Object.keys(n)) if (!(k in p)) delete n[k]; Object.assign(n, p); out.push(n); }   // same object: open pages keep working
       pc.delete(n.id);
     }
     for (const p of pc.values()) if (!dels.includes(p.id)) out.push(p);
     notes = out.sort((a, b) => b.created > a.created ? 1 : -1);
     saveLocal();
+    try{ const h = await api('/api/att'); pcAtt = {files: new Set(h.files), thumbs: new Set(h.thumbs)}; LS.set('pcatt', {files: h.files, thumbs: h.thumbs}); }catch(e){}
   }catch(e){}
   syncing = false;
   if (JSON.stringify(notes) !== before) rerenderNotes(); else renderNav();
+  attPump();
   clearTimeout(pollT);
   if (online && notes.some(n => n.sync || n.ai === 'pending')) pollT = setTimeout(sync, 3000);
 }
@@ -1247,9 +1311,9 @@ AFTER.catlist = () => {
 function noteCard(n, i = 0){
   const st = (n.sync && PC && K ? '<span>⇡ همگام‌نشده</span>' : '') + (n.ai === 'pending' ? '<span><span class="spin" style="width:10px;height:10px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? '<span style="color:#FF9F0A">⚠ دسته‌بندی نشد</span>' : '');
   return `<button class="panel note" data-note="${esc(n.id)}" style="display:block;width:100%;text-align:right;--i:${Math.min(i, 12)}">
-    <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-size:15.5px;font-weight:650;line-height:1.6" dir="auto">${esc(n.title || n.text.slice(0, 60))}</div>${n.pinned ? I('pin',16) : ''}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-size:15.5px;font-weight:650;line-height:1.6" dir="auto">${esc(n.title || n.text.slice(0, 60) || ((n.att || [])[0] || {}).name || '')}</div>${n.pinned ? I('pin',16) : ''}</div>
     <div style="font-size:13.5px;color:var(--muted);line-height:1.8;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" dir="auto">${esc(n.summary || n.text.slice(0, 180))}</div>
-    <div class="cap" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><span>${fmtTime(n.created)}</span>${st}</div></button>`;
+    <div class="cap" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><span>${fmtTime(n.created)}</span>${(n.att || []).length ? `<span style="display:inline-flex;align-items:center;gap:3px">${I('attach',12)} ${fa(n.att.length)}</span>` : ''}${st}</div></button>`;
 }
 function grouped(list){
   list = list.slice().sort((a, b) => (b.pinned - a.pinned) || (b.created > a.created ? 1 : -1));
@@ -1284,7 +1348,7 @@ AFTER.search = () => {
   const q = $('#sq'); q.value = lastQ;
   const run = () => {
     lastQ = q.value.trim().toLowerCase();
-    const list = lastQ ? notes.filter(n => [n.text, n.title, n.summary, n.category].join(' ').toLowerCase().includes(lastQ)) : [];
+    const list = lastQ ? notes.filter(n => [n.text, n.title, n.summary, n.category, ...(n.att || []).map(a => a.name)].join(' ').toLowerCase().includes(lastQ)) : [];
     $('#sres').innerHTML = !lastQ ? '<div class="empty">در متن، تیتر، خلاصه یا دسته جست‌وجو کن.</div>' : list.length ? grouped(list) : '<div class="empty">چیزی پیدا نشد.</div>';
     bindNotes();
   };
@@ -1322,8 +1386,10 @@ V.note = id => {
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
     ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + (trOf(n).to === 'fa' ? ' ترجمه‌ی فارسی' : ' ترجمه‌ی انگلیسی') + '</b></span>' : ''}
-    <div class="ntext" id="nText" dir="auto" style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text">${esc(shown(n))}</div>
+    <div class="ntext" id="nText" dir="auto" style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text">${esc(shown(n)) || '<span class="cap">بدون متن</span>'}</div>
   </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 6px 0"><span style="font-weight:650;font-size:15px">پیوست‌ها${(n.att || []).length ? ' <span class="cap">(' + fa(n.att.length) + ')</span>' : ''}</span></div>
+  <div class="atts" id="nAtts">${(n.att || []).map(a => attTile(a)).join('')}<button class="att add" id="nAttAdd">${I('plus',24,'currentColor',2)}<span class="an" style="direction:rtl">افزودن</span></button></div>
   <button class="cta" id="nSend" style="margin-top:14px">ارسال به کامپیوتر ${I('chevl',20,'currentColor',2.4)}</button>
   <div class="acts">
     <button id="nCopy"><span class="rb lg">${I('copy',19)}</span>کپی</button>
@@ -1337,12 +1403,15 @@ AFTER.note = id => {
   const n = notes.find(x => x.id === id); if (!n) return;
   $('#nSend').onclick = async () => { if (!online) return toast('کامپیوتر در دسترس نیست', true); try{ await api('/api/type', {text: shown(n), enter: false}); toast('✓ فرستاده شد'); }catch(e){ toast(e.message, true); } };
   $('#nCopy').onclick = async () => { try{ await navigator.clipboard.writeText(shown(n)); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } };
-  $('#nTr').onclick = () => toggleTr(n);
+  $('#nTr').onclick = () => n.text.trim() ? toggleTr(n) : toast('متنی برای ترجمه نیست', true);
+  $('#nAttAdd').onclick = () => pickAtt(n);
+  bindAtts($('#nAtts'), n);
   $('#nEdit').onclick = () => editNote(n);
   $('#nAI').onclick = () => reclassify(n);
   $('#nDel').onclick = async () => {
     if (!await confirmSheet('این یادداشت حذف شود؟', 'حذف', true)) return;
     if (n.sync !== 'new') dels.push(n.id);
+    (n.att || []).forEach(a => forgetAtt(a.id));
     notes = notes.filter(x => x.id !== n.id); saveLocal(); pop(); toast('حذف شد'); sync();
   };
   $('#nMore').onclick = () => {
@@ -1370,9 +1439,259 @@ function editNote(n){
   q('#eT').value = n.title || ''; q('#eS').value = n.summary || ''; q('#eX').value = n.text;
   q('#eNo').onclick = () => ov.remove();
   q('#eOk').onclick = () => {
-    const x = q('#eX').value; if (!x.trim()) return toast('متن خالی است', true);
+    const x = q('#eX').value; if (!x.trim() && !(n.att || []).length) return toast('متن خالی است', true);
     n.title = q('#eT').value.trim(); n.summary = q('#eS').value.trim(); n.text = x;
     touch(n); saveLocal(); ov.remove(); render(); toast('✓ ذخیره شد'); sync();
+  };
+}
+
+
+// =====================================================================  attachments
+// The phone keeps only a small preview of each file. The file itself goes to the PC; until it gets there
+// (or if you choose "keep on phone") a copy waits in the phone's own storage.
+const DB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('carizma-flow', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('thumbs'); r.result.createObjectStore('files'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => { p = null; rej(r.error); };
+  }));
+  const run = (store, mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction(store, mode), q = fn(t.objectStore(store));
+    t.oncomplete = () => res(q ? q.result : undefined); t.onerror = t.onabort = () => rej(t.error);
+  }));
+  return {get: (s, k) => run(s, 'readonly', st => st.get(k)), put: (s, k, v) => run(s, 'readwrite', st => st.put(v, k)), del: (s, k) => run(s, 'readwrite', st => st.delete(k))};
+})();
+let draftAtt = LS.get('draftAtt', []);
+const saveDraftAtt = () => LS.set('draftAtt', draftAtt);
+let attUp = LS.get('attup', []);              // ids whose file still has to reach the PC
+const saveAttUp = () => LS.set('attup', attUp);
+let pcAtt = (x => ({files: new Set(x.files), thumbs: new Set(x.thumbs)}))(LS.get('pcatt', {files: [], thumbs: []}));
+const attProg = {}, thumbURL = {}, memFiles = {};
+function attKind(name, type){
+  const k = fileKind(name)[0];
+  if (k === 'image' || /^image\//.test(type || '')) return 'image';
+  if (k === 'video' || /^video\//.test(type || '')) return 'video';
+  return 'doc';
+}
+const pd = v => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const fmtDur = s => { s = Math.round(s || 0); return pd(Math.floor(s / 60)) + ':' + pd(String(s % 60).padStart(2, '0')); };
+function attById(id){
+  for (const a of draftAtt) if (a.id === id) return [a, null];
+  for (const n of notes) for (const a of (n.att || [])) if (a.id === id) return [a, n];
+  return [null, null];
+}
+function canvasThumb(src, w, h){
+  const m = 360 / Math.max(w, h, 1), cw = Math.max(1, Math.round(w * Math.min(1, m))), ch = Math.max(1, Math.round(h * Math.min(1, m)));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  c.getContext('2d').drawImage(src, 0, 0, cw, ch);
+  return new Promise(res => c.toBlob(b => res(b), 'image/jpeg', .72));
+}
+function makeThumb(file, kind){
+  const url = URL.createObjectURL(file);
+  const done = v => { URL.revokeObjectURL(url); return v; };
+  const timeout = new Promise(res => setTimeout(() => res(null), 6000));
+  if (kind === 'image') return Promise.race([new Promise(res => {
+    const img = new Image();
+    img.onload = async () => res({blob: await canvasThumb(img, img.naturalWidth, img.naturalHeight), w: img.naturalWidth, h: img.naturalHeight});
+    img.onerror = () => res(null); img.src = url;
+  }), timeout]).then(done);
+  if (kind === 'video') return Promise.race([new Promise(res => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
+    v.onloadedmetadata = () => { v.currentTime = Math.min(.5, (v.duration || 1) / 3); };
+    v.onseeked = async () => res({blob: await canvasThumb(v, v.videoWidth, v.videoHeight), w: v.videoWidth, h: v.videoHeight, dur: v.duration});
+    v.onerror = () => res(null); v.src = url; v.load();
+  }), timeout]).then(done);
+  return Promise.resolve(done(null));
+}
+function attTile(a, small){
+  const k = a.kind || attKind(a.name, a.type), [ic, pal] = fileKind(a.name);
+  const st = attUp.includes(a.id) ? (attProg[a.id] != null ? fa(Math.round(attProg[a.id] * 100)) + '٪' : I('upload', 11, '#fff', 2.4)) : '';
+  return `<button class="att" data-att="${esc(a.id)}">
+    ${k === 'doc' ? orb(pal, small ? 30 : 44, ic) + (small ? '' : `<span class="an">${esc(a.name)}</span>`) : `<img class="th" alt="" data-th="${esc(a.id)}">${orb(pal, small ? 26 : 36, ic)}`}
+    ${small ? `<span class="as" data-rm="${esc(a.id)}">${I('x', 11, '#fff', 2.6)}</span>` : (a.keep ? `<span class="as">${I('phone', 12, '#fff', 2.2)}</span>` : '')}
+    ${!small && k === 'video' && a.dur ? `<span class="ab">${I('play', 9, '#fff', 0, '#fff')} ${fmtDur(a.dur)}</span>` : ''}
+    ${st && !small ? `<span class="ab" data-st="${esc(a.id)}" style="left:auto;right:6px;bottom:auto;top:6px">${st}</span>` : ''}</button>`;
+}
+async function thumbSrc(id){
+  if (thumbURL[id]) return thumbURL[id];
+  try{ const b = await DB.get('thumbs', id); if (b) return thumbURL[id] = URL.createObjectURL(b); }catch(e){}
+  if (online && pcAtt.thumbs.has(id)) return PC + '/api/att/' + id + '/thumb?k=' + encodeURIComponent(K);
+  return null;
+}
+function fillThumbs(root){
+  root.querySelectorAll('img[data-th]').forEach(async img => {
+    const src = await thumbSrc(img.dataset.th); if (!src) return;
+    img.onload = () => { img.classList.add('ok'); const o = img.nextElementSibling; if (o && o.classList.contains('orb')) o.style.visibility = 'hidden'; };
+    img.src = src;
+  });
+}
+function bindAtts(root, n){
+  if (!root) return;
+  fillThumbs(root);
+  root.querySelectorAll('[data-att]').forEach(el => el.onclick = () => openAtt(el.dataset.att, n));
+}
+function bindDraftAtt(){
+  const st = $('#dstrip'); if (!st) return;
+  st.style.display = draftAtt.length ? '' : 'none';
+  fillThumbs(st);
+  st.querySelectorAll('[data-rm]').forEach(el => el.onclick = e => {
+    e.stopPropagation(); const id = el.dataset.rm;
+    draftAtt = draftAtt.filter(a => a.id !== id); saveDraftAtt(); forgetAtt(id);
+    st.innerHTML = draftAtt.map(a => attTile(a, true)).join(''); bindDraftAtt();
+  });
+  st.querySelectorAll('[data-att]').forEach(el => el.onclick = () => openAtt(el.dataset.att, null));
+}
+let attPick = null;
+function pickAtt(n){
+  attPick = n;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
+  inp.onchange = () => addFiles([...inp.files], attPick);
+  inp.click();
+}
+async function addFiles(files, n){
+  if (!files.length) return;
+  const nid = n && n.id;
+  toast(files.length > 1 ? fa(files.length) + ' فایل در حال افزودن…' : 'در حال افزودن…');
+  const added = [];
+  for (const f of files){
+    const kind = attKind(f.name, f.type);
+    const a = {id: uid(), name: f.name || ('file-' + Date.now()), size: f.size, type: f.type || '', kind, added: new Date().toISOString()};
+    const t = await makeThumb(f, kind).catch(() => null);
+    if (t){ a.w = t.w; a.h = t.h; if (t.dur) a.dur = Math.round(t.dur * 10) / 10; if (t.blob) await DB.put('thumbs', a.id, t.blob).catch(() => {}); }
+    try{ await DB.put('files', a.id, f); }                       // waits here until it reaches the PC
+    catch(e){ memFiles[a.id] = f; if (!online) toast('فضای گوشی برای نگه‌داشتن این فایل کافی نیست؛ اول به کامپیوتر وصل شو', true); }
+    added.push(a);
+  }
+  if (nid) n = notes.find(x => x.id === nid);
+  if (nid && !n) return toast('یادداشت پیدا نشد', true);
+  if (n){
+    n.att = (n.att || []).concat(added); added.forEach(a => queueAtt(a.id));
+    touch(n); saveLocal(); sync();
+    const cur = stack.length && stack[stack.length - 1];
+    if (cur && cur.name === 'note' && cur.arg === n.id){ render(); added.forEach(a => { const el = document.querySelector(`[data-att="${a.id}"]`); if (el) el.classList.add('in'); }); }
+  } else {
+    draftAtt = draftAtt.concat(added); saveDraftAtt();
+    const st = $('#dstrip'); if (st){ st.innerHTML = draftAtt.map(a => attTile(a, true)).join(''); bindDraftAtt(); added.forEach(a => { const el = st.querySelector(`[data-att="${a.id}"]`); if (el) el.classList.add('in'); }); }
+  }
+  toast('✓ ' + fa(added.length) + ' فایل پیوست شد');
+}
+function queueAtt(id){ if (!attUp.includes(id)){ attUp.push(id); saveAttUp(); } attPump(); }
+function forgetAtt(id){
+  attUp = attUp.filter(x => x !== id); saveAttUp(); delete memFiles[id];
+  DB.del('files', id).catch(() => {}); DB.del('thumbs', id).catch(() => {});
+  if (thumbURL[id]){ URL.revokeObjectURL(thumbURL[id]); delete thumbURL[id]; }
+}
+function attStatus(id){
+  const el = document.querySelector(`[data-st="${id}"]`); if (!el) return;
+  el.innerHTML = attProg[id] != null ? fa(Math.round(attProg[id] * 100)) + '٪' : '';
+}
+let pumping = false;
+async function attPump(){
+  if (pumping || !online) return;
+  pumping = true;
+  try{
+    for (const id of attUp.slice()){
+      const [a, n] = attById(id);
+      if (!a){ attUp = attUp.filter(x => x !== id); saveAttUp(); continue; }
+      if (!n || n.sync === 'new') continue;                       // the note itself goes first
+      let file = memFiles[id]; if (!file) try{ file = await DB.get('files', id); }catch(e){}
+      if (!file){ attUp = attUp.filter(x => x !== id); saveAttUp(); continue; }   // nothing left to send
+      let thumb = null; try{ thumb = await DB.get('thumbs', id); }catch(e){}
+      const fd = new FormData();
+      if (thumb) fd.append('thumb', thumb, 'thumb.jpg');
+      fd.append('file', file, a.name);
+      attProg[id] = 0; attStatus(id);
+      const ok = await new Promise(res => {
+        const x = new XMLHttpRequest();
+        x.open('POST', PC + '/api/att/' + id); x.setRequestHeader('X-Key', K);
+        x.upload.onprogress = e => { if (e.lengthComputable){ attProg[id] = e.loaded / e.total; attStatus(id); } };
+        x.onload = () => res(x.status === 200); x.onerror = x.onabort = () => res(false);
+        x.send(fd);
+      });
+      delete attProg[id];
+      if (!ok){ attStatus(id); break; }
+      attUp = attUp.filter(x => x !== id); saveAttUp(); delete memFiles[id];
+      pcAtt.files.add(id); if (thumb) pcAtt.thumbs.add(id);
+      if (!a.keep) DB.del('files', id).catch(() => {});            // it's on the PC now: free the phone
+      const el = document.querySelector(`[data-st="${id}"]`); if (el) el.remove();
+    }
+  }finally{ pumping = false; }
+}
+async function attBlob(a){                     // the whole file: from the phone if it has it, else from the PC
+  if (memFiles[a.id]) return memFiles[a.id];
+  try{ const f = await DB.get('files', a.id); if (f) return f; }catch(e){}
+  return null;
+}
+const attLink = a => PC + '/api/att/' + a.id + '?k=' + encodeURIComponent(K);
+function fetchAtt(a, onp){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('GET', attLink(a)); x.responseType = 'blob';
+    x.onprogress = e => e.lengthComputable && onp && onp(e.loaded / e.total);
+    x.onload = () => x.status === 200 ? res(new File([x.response], a.name, {type: a.type || x.response.type})) : rej(new Error('فایل روی کامپیوتر پیدا نشد'));
+    x.onerror = () => rej(new Error('دریافت ناموفق بود'));
+    x.send();
+  });
+}
+async function openAtt(id, inNote){
+  let [a, n] = attById(id); if (!a) return;
+  const fresh = () => { const r = attById(id); if (r[0]){ a = r[0]; n = r[1]; } return r[0]; };   // a sync may have swapped the note object
+  const local = await attBlob(a);
+  const remote = !local && online && pcAtt.files.has(a.id);
+  const url = local ? URL.createObjectURL(local) : remote ? attLink(a) : null;
+  const k = a.kind || attKind(a.name, a.type), [ic, pal] = fileKind(a.name);
+  const ov = document.createElement('div'); ov.className = 'viewer';
+  const body = !url ? `<div class="center" style="padding:30px">${orb(pal, 90, ic)}<div style="margin-top:18px;font-weight:650" class="ltr">${esc(a.name)}</div><div style="margin-top:8px;color:rgba(255,255,255,.65);line-height:1.9;font-size:14px">${
+      attUp.includes(a.id) ? 'این فایل هنوز به کامپیوتر نرسیده.' : 'اصل فایل روی کامپیوتر است؛ برای دیدنش به کامپیوتر وصل شو.'}</div></div>`
+    : k === 'image' ? `<img src="${url}" alt="">`
+    : k === 'video' ? `<video src="${url}" controls playsinline autoplay></video>`
+    : `<div class="center">${orb(pal, 90, ic)}<div style="margin-top:18px;font-weight:650" class="ltr">${esc(a.name)}</div><div style="margin-top:6px;color:rgba(255,255,255,.65)">${fmtSize(a.size)}</div></div>`;
+  ov.innerHTML = `<div class="vtop"><button class="rb" id="vX" style="background:rgba(255,255,255,.12);color:#fff">${I('x',20)}</button>
+      <div style="flex:1;min-width:0;text-align:center"><div class="ltr" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div><div style="font-size:12px;color:rgba(255,255,255,.6)">${fmtSize(a.size)}${local ? '، روی گوشی' : pcAtt.files.has(a.id) ? '، روی کامپیوتر' : ''}</div></div><span style="width:46px"></span></div>
+    <div class="vbody">${body}</div>
+    <div class="vacts">
+      <button id="vShare"><span class="rb">${I('share',19)}</span>ذخیره / اشتراک</button>
+      ${n ? `<button id="vKeep" class="${a.keep ? 'on' : ''}"><span class="rb">${I('phone',19)}</span>نگه روی گوشی</button>` : ''}
+      <button id="vDel"><span class="rb" style="color:#FF6B6B">${I('trash',19)}</span>حذف</button></div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); if (local && url) URL.revokeObjectURL(url); }, 250); };
+  const q = s => ov.querySelector(s);
+  q('#vX').onclick = close;
+  q('#vShare').onclick = async () => {
+    let f = local;
+    if (!f){
+      if (!remote) return toast('اول به کامپیوتر وصل شو', true);
+      if (a.size > 300 * 1048576){ window.open(attLink(a) + '&dl=1', '_blank'); return; }
+      const b = q('#vShare .rb'); b.innerHTML = '<span class="spin"></span>';
+      try{ f = await fetchAtt(a); }catch(e){ b.innerHTML = I('share', 19); return toast(e.message, true); }
+      b.innerHTML = I('share', 19);
+    }
+    saveFile(f);
+  };
+  if (n) q('#vKeep').onclick = async () => {
+    const b = q('#vKeep'); fresh();
+    if (a.keep){
+      a.keep = false;
+      if (!attUp.includes(a.id)) DB.del('files', a.id).catch(() => {});
+      b.classList.remove('on'); toast('فقط پیش‌نمایش روی گوشی می‌ماند');
+    } else {
+      if (!local){
+        if (!remote) return toast('اول به کامپیوتر وصل شو', true);
+        b.querySelector('.rb').innerHTML = '<span class="spin"></span>';
+        try{ await DB.put('files', a.id, await fetchAtt(a)); }
+        catch(e){ b.querySelector('.rb').innerHTML = I('phone', 19); return toast(/Quota/i.test(e.name || '') ? 'فضای گوشی کافی نیست' : e.message, true); }
+        b.querySelector('.rb').innerHTML = I('phone', 19);
+      }
+      fresh(); a.keep = true; b.classList.add('on'); toast('✓ این فایل بدون اینترنت هم باز می‌شود');
+    }
+    bump(b); touch(n); saveLocal(); sync();
+  };
+  q('#vDel').onclick = async () => {
+    if (!await confirmSheet('این پیوست حذف شود؟', 'حذف', true)) return;
+    close(); fresh(); forgetAtt(a.id);
+    if (n){ n.att = (n.att || []).filter(x => x.id !== a.id); touch(n); saveLocal(); render(); sync(); }
+    else { draftAtt = draftAtt.filter(x => x.id !== a.id); saveDraftAtt(); const st = $('#dstrip'); if (st){ st.innerHTML = draftAtt.map(x => attTile(x, true)).join(''); bindDraftAtt(); } }
   };
 }
 
@@ -1381,8 +1700,8 @@ V.files = () => `
   <div class="top"><span style="width:46px"></span>${pill()}<span style="width:46px"></span></div>
   <div class="h1" style="margin-top:12px">فایل‌ها<br><span class="lt">بدون واسطه.</span></div>
   <div style="position:relative;height:212px;margin-top:16px">
-    ${tileCard('cyan','upload','به کامپیوتر','عکس، ویدیو، فایل',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="toPC"',style:'right:0;top:0'})}
-    ${tileCard('green','download','از کامپیوتر', outbox.length ? fa(outbox.length) + ' فایل' : 'پوشه‌ی «به گوشی»',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="fromPC"',style:'left:0;top:0'})}
+    ${tileCard('cyan','upload','به کامپیوتر','عکس، ویدیو، فایل',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="toPC"',style:'right:0;top:0',cls:'from-r'})}
+    ${tileCard('green','download','از کامپیوتر', outbox.length ? fa(outbox.length) + ' فایل' : 'پوشه‌ی «به گوشی»',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="fromPC"',style:'left:0;top:0',cls:'from-l'})}
   </div>
   <div id="ups">${uploadsHTML()}</div>
   <div class="cap" style="margin-top:14px;line-height:1.9;padding:0 6px">برای کیفیت کاملاً اصلی، هنگام انتخاب «Choose File» را بزن و از Files بردار. فایل‌ها در پوشه‌ی «از گوشی» روی کامپیوتر ذخیره می‌شوند.</div>`;
@@ -1546,7 +1865,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۱${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۲${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   const pcSave = body => online ? api('/api/settings', body).then(x => { settings = x; }).catch(() => {}) : Promise.resolve();
