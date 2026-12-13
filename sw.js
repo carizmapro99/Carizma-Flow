@@ -1,5 +1,5 @@
 // Carizma Flow service worker: lets the app open (and show saved notes) while the PC is off.
-const CACHE = 'carizma-flow-v16';
+const CACHE = 'carizma-flow-v17';
 const SHELL = ['./', './manifest.json', './icon-180.png', './icon-512.png', './icon-round.png', './fa.woff2', './lat.woff2'];
 const abs = p => new URL(p, self.registration.scope).href;
 

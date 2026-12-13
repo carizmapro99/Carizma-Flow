@@ -82,6 +82,8 @@ svg{display:block;flex-shrink:0}
 .sw::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:right .45s var(--spring),transform .2s var(--ease)}
 .sw:active::after{transform:scaleX(1.12)}
 .sw.on{background:#34C759}.sw.on::after{right:22px}
+.dlcap{margin-top:8px;font-size:13px;line-height:1.85;color:var(--sec);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;user-select:text;-webkit-user-select:text}
+.dlcap.open{display:block}
 .bar{height:5px;border-radius:3px;background:var(--sep);overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--txt);transition:width .2s}
 del{color:#ff6b86;text-decoration:line-through;background:rgba(255,95,130,.13);border-radius:5px;padding:0 3px}
@@ -2345,6 +2347,7 @@ V.files = () => `
     ${tileCard('cyan','upload','به کامپیوتر','عکس، ویدیو، فایل',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="toPC"',style:'right:0;top:0',cls:'from-r'})}
     ${tileCard('green','download','از کامپیوتر', outbox.length ? fa(outbox.length) + ' فایل' : 'پوشه‌ی «به گوشی»',{w:'calc(50% - 6px)',h:212,inner:136,os:72,attr:'id="fromPC"',style:'left:0;top:0',cls:'from-l'})}
   </div>
+  ${dlPanelHTML()}
   <div id="ups">${uploadsHTML()}</div>
   <div class="cap" style="margin-top:14px;line-height:1.9;padding:0 6px">برای کیفیت کاملاً اصلی، هنگام انتخاب «Choose File» را بزن و از Files بردار. فایل‌ها در پوشه‌ی «از گوشی» روی کامپیوتر ذخیره می‌شوند.</div>`;
 function uploadsHTML(){
@@ -2368,7 +2371,7 @@ function bindUploads(){
     $('#ups').innerHTML = uploadsHTML(); bindUploads();
   };
 }
-AFTER.files = () => { $('#toPC').onclick = pickFiles; $('#fromPC').onclick = () => push('outbox'); bindUploads(); };
+AFTER.files = () => { $('#toPC').onclick = pickFiles; $('#fromPC').onclick = () => push('outbox'); bindUploads(); bindDL(); dlPoll(true); };
 function pickFiles(){ if (!online) return toast('کامپیوتر در دسترس نیست', true); quiet(); $('#fileIn').click(); }
 $('#fileIn').onchange = async e => {
   const files = [...e.target.files]; e.target.value = '';
@@ -2392,6 +2395,160 @@ function upload(file, onp){
     x.onerror = () => rej(new Error('ارتباط قطع شد'));
     const fd = new FormData(); fd.append('file', file, file.name); x.send(fd);
   });
+}
+
+// ---------- download from a link (Instagram, YouTube, TikTok…): on the PC with yt-dlp, or on the iPhone with a-Shell + Shortcuts
+let dlJobs = [], dlTools = {}, dlPollT = 0;
+const SC_NAME = 'Carizma Download';
+const DL_ACTIVE = ['queued', 'tools', 'running'];
+const siteName = j => ({Instagram: 'اینستاگرام', Youtube: 'یوتیوب', YoutubeShorts: 'یوتیوب', TikTok: 'تیک‌تاک', Twitter: 'ایکس', Facebook: 'فیسبوک', Pinterest: 'پینترست', Vimeo: 'ویمئو', Reddit: 'ردیت', Aparat: 'آپارات'})[j.site] || j.site || '';
+function dlPanelHTML(){
+  return `<div class="panel" style="margin-top:14px;padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:12px">${orb('pink', 40, 'download')}<div style="flex:1;min-width:0"><div style="font-weight:650;font-size:15.5px">دانلود از لینک</div><div class="cap">اینستاگرام، یوتیوب، تیک‌تاک و بقیه</div></div><button class="rb lg" id="dlMore" aria-label="تنظیمات دانلود">${I('dots',20)}</button></div>
+    <div class="row" style="margin-top:12px"><input class="field ltr" id="dlUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" style="text-align:left"><button class="chip lg" id="dlPaste" style="height:52px;flex-shrink:0" aria-label="جای‌گذاری">${I('paste',17)}</button></div>
+    <button class="cta" id="dlGo" style="margin-top:10px">${I('download',19,'currentColor',2)} ${online ? 'دانلود با کامپیوتر' : 'دانلود روی آیفون'}</button>
+    ${online ? `<button class="cap" id="dlPhone" style="display:block;margin:8px auto 0;padding:6px 10px">یا دانلود روی خود آیفون</button>` : `<div class="cap center" style="margin-top:8px">کامپیوتر خاموش است؛ با میان‌بر «${SC_NAME}» روی آیفون دانلود می‌شود</div>`}
+  </div><div id="dls">${dlJobsHTML()}</div>`;
+}
+function dlJobsHTML(){
+  if (!online || !dlJobs.length) return '';
+  const tmsg = dlTools.msg;
+  return dlJobs.map(j => {
+    const act = DL_ACTIVE.includes(j.state), f = (j.files || [])[0];
+    const status = j.state === 'queued' ? 'در صف' : j.state === 'tools' ? (tmsg || 'آماده‌سازی…') : j.state === 'running' ? (j.pct ? fa(Math.round(j.pct)) + '٪' : 'شروع…') : '';
+    return `<div class="panel dlj" data-j="${esc(j.id)}" style="margin-top:10px;padding:12px 14px">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="flex:1;min-width:0">
+          <div dir="auto" style="font-size:14.5px;font-weight:650;line-height:1.6;color:var(--txt);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(j.title || j.url)}</div>
+          <div class="cap" style="margin-top:1px">${[siteName(j), j.uploader && '@' + j.uploader.replace(/^@/, ''), j.state === 'done' && j.size ? fmtSize(j.size) : '', (j.files || []).length > 1 ? fa(j.files.length) + ' فایل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+        </div>
+        <button class="xbtn" data-dx="${esc(j.id)}" style="position:static;flex-shrink:0;background:var(--btn);color:var(--txt)" aria-label="${act ? 'لغو' : 'برداشتن'}">${I('x',14,'currentColor',2.4)}</button>
+      </div>
+      ${act ? `<div class="bar" style="margin-top:10px"><i style="width:${j.state === 'running' ? j.pct : 0}%"></i></div><div class="cap" style="margin-top:6px" data-st>${status}</div>` : ''}
+      ${j.state === 'error' ? `<div class="cap" style="color:#FF6B6B;margin-top:6px;line-height:1.8" dir="auto">${esc(j.err || 'دانلود نشد')}</div>` : ''}
+      ${j.state === 'done' && j.caption ? `<div class="dlcap" dir="auto">${esc(j.caption)}</div>` : ''}
+      ${j.state === 'done' ? `<div class="row" style="margin-top:10px;gap:8px">
+        ${(j.files || []).map((name, i) => `<button class="small" data-dget="${esc(name)}" style="margin:0;flex:1;width:auto;min-width:0;${got[name] ? 'background:var(--pri);color:var(--priTxt)' : 'background:var(--btn)'}">${I(got[name] ? 'download' : 'phone', 14)} ${got[name] ? 'ذخیره در گالری' : 'دریافت'}${j.files.length > 1 ? ' ' + fa(i + 1) : ''}</button>`).slice(0, 4).join('')}
+        ${j.caption ? `<button class="small" data-dcap="${esc(j.id)}" style="margin:0;flex:none;width:auto;padding:0 14px;background:var(--btn)">${I('copy',14)} کپشن</button>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+function bindDL(){
+  const go = $('#dlGo'); if (!go) return;
+  const inp = $('#dlUrl');
+  inp.value = LS.get('dlUrl', '');
+  inp.oninput = () => LS.set('dlUrl', inp.value.trim());
+  $('#dlPaste').onclick = async () => {
+    try{ const t = (await navigator.clipboard.readText() || '').trim(); const m = t.match(/https?:\/\/\S+/); if (!m) return toast('لینکی در کلیپ‌بورد نیست', true); inp.value = m[0]; LS.set('dlUrl', m[0]); }
+    catch(e){ toast('اجازه‌ی خواندن کلیپ‌بورد داده نشد', true); }
+  };
+  const link = () => { const m = inp.value.trim().match(/https?:\/\/\S+/); if (!m){ toast('لینک را بگذار', true); return ''; } return m[0]; };
+  go.onclick = async () => {
+    const u = link(); if (!u) return;
+    if (!online) return dlOnPhone(u);
+    go.disabled = true;
+    try{ const j = await api('/api/dl', {url: u}); if (j && j.id && !dlJobs.some(x => x.id === j.id)){ dlJobs.unshift(j); refreshDL(); } inp.value = ''; LS.set('dlUrl', ''); toast('✓ دانلود روی کامپیوتر شروع شد'); dlPoll(true); }
+    catch(e){ toast(e.message, true); }
+    go.disabled = false;
+  };
+  const ph = $('#dlPhone'); if (ph) ph.onclick = () => { const u = link(); if (u) dlOnPhone(u); };
+  $('#dlMore').onclick = dlSettings;
+  bindDLJobs();
+}
+function bindDLJobs(){
+  const box = $('#dls'); if (!box) return;
+  box.querySelectorAll('[data-dx]').forEach(b => b.onclick = async () => {
+    try{ await api('/api/dl/' + b.dataset.dx, undefined, 'DELETE'); }catch(e){}
+    dlJobs = dlJobs.filter(j => j.id !== b.dataset.dx); box.innerHTML = dlJobsHTML(); bindDLJobs();
+  });
+  box.querySelectorAll('[data-dcap]').forEach(b => b.onclick = async () => {
+    const j = dlJobs.find(x => x.id === b.dataset.dcap); if (!j) return;
+    try{ await navigator.clipboard.writeText(j.caption); toast('✓ کپشن کپی شد'); }catch(e){ toast('کپی نشد', true); }
+  });
+  box.querySelectorAll('.dlcap').forEach(c => c.onclick = () => c.classList.toggle('open'));
+  box.querySelectorAll('[data-dget]').forEach(b => b.onclick = () => {
+    const name = b.dataset.dget;
+    if (got[name]) return saveFile(got[name]);
+    const f = (outbox.find(o => o.name === name)) || {name, size: 0};
+    const link = PC + '/api/outbox/' + encodeURIComponent(name) + '?k=' + encodeURIComponent(K);
+    if (f.size > 300 * 1048576){ window.open(link + '&dl=1', '_blank'); return; }
+    b.innerHTML = '<span class="spin" style="width:13px;height:13px"></span> <span>۰٪</span>'; b.disabled = true;
+    const x = new XMLHttpRequest(); x.open('GET', link); x.responseType = 'blob';
+    x.onprogress = e => { if (e.lengthComputable){ const s = b.querySelector('span:last-child'); if (s) s.textContent = fa(Math.round(e.loaded / e.total * 100)) + '٪'; } };
+    x.onerror = () => { toast('دریافت ناموفق بود', true); refreshDL(); };
+    x.onload = () => {
+      if (x.status !== 200){ toast('فایل روی کامپیوتر پیدا نشد', true); return refreshDL(); }
+      got[name] = new File([x.response], name, {type: x.response.type || 'video/mp4'});
+      refreshDL(); toast('✓ دریافت شد؛ «ذخیره در گالری» را بزن');
+    };
+    x.send();
+  });
+}
+function refreshDL(){ const box = $('#dls'); if (box){ box.innerHTML = dlJobsHTML(); bindDLJobs(); } }
+async function dlPoll(now){
+  clearTimeout(dlPollT); dlPollT = 0;
+  if (!online || document.hidden) return;
+  const cur = stack.length ? stack[stack.length - 1].name : tab;
+  if (cur !== 'files') return;
+  try{
+    const r = await api('/api/dl');
+    const was = JSON.stringify([dlJobs, dlTools]);
+    dlJobs = r.jobs || []; dlTools = r.tools || {};
+    if (JSON.stringify([dlJobs, dlTools]) !== was){
+      if (dlJobs.some(j => j.state === 'done' && j.files) && !dlJobs.every(j => !j.files || j.files.every(n => outbox.some(o => o.name === n)))) loadOutbox();
+      const box = $('#dls'); if (box && !box.querySelector('[data-dget][disabled]')){ box.innerHTML = dlJobsHTML(); bindDLJobs(); }
+    }
+  }catch(e){}
+  if (dlJobs.some(j => DL_ACTIVE.includes(j.state)) || dlTools.ffBusy) dlPollT = setTimeout(dlPoll, 1000);
+}
+function dlOnPhone(u){
+  if (!LS.get('scOk', false)) return dlPhoneSetup(u);
+  quiet();
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_NAME) + '&input=text&text=' + encodeURIComponent(u);
+}
+const SC_CMD = 'cd ~/Documents; rm -f cf.mp4 cf.txt; yt-dlp --no-playlist -f "b[ext=mp4]/b" -o cf.mp4 --print-to-file "%(description)s" cf.txt "';
+function dlPhoneSetup(u){
+  const cp = (t, id) => `<button class="chip lg" data-cp="${id}" style="height:34px;font-size:12.5px;padding:0 12px;flex-shrink:0">${I('copy',13)} کپی</button>`;
+  const code = (t, id) => `<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><div class="ltr" id="${id}" style="flex:1;min-width:0;font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--field);border-radius:12px;padding:8px 10px;text-align:left;word-break:break-all;user-select:text;-webkit-user-select:text">${esc(t)}</div>${cp(t, id)}</div>`;
+  const step = (n, html) => `<div class="lrow" style="align-items:flex-start"><span class="badge" style="flex-shrink:0;margin-top:2px"><b>${fa(n)}</b></span><div style="flex:1;min-width:0;line-height:1.9;font-size:14px">${html}</div></div>`;
+  const ov = sheet(`<div class="tt center">دانلود روی خود آیفون</div><div class="cap center" style="margin:6px 0 10px;line-height:1.9">یک بار راه‌اندازی، حدود دو دقیقه. بعد از آن، وقتی کامپیوتر خاموش است همین دکمه، و در خود اینستاگرام و یوتیوب دکمه‌ی Share ← «${SC_NAME}» کار می‌کند. ویدیو در گالری ذخیره و کپشن نشان داده می‌شود.</div>
+    <div class="panel" style="padding:2px 14px;max-height:58vh;overflow:auto">
+      ${step(1, `برنامه‌ی رایگان <b>a-Shell</b> را از App Store نصب کن. <button class="chip lg" id="scStore" style="height:32px;font-size:12.5px;padding:0 12px;display:inline-flex;margin-top:4px">باز کردن App Store</button>`)}
+      ${step(2, `a-Shell را باز کن، این دستور را paste کن و Enter بزن (VPN روشن باشد):${code('pip install -U yt-dlp', 'c1')}`)}
+      ${step(3, `برنامه‌ی <b>Shortcuts</b> را باز کن، ➕ را بزن و اسمش را دقیقاً <b class="ltr">${SC_NAME}</b> بگذار.${code(SC_NAME, 'c0')}`)}
+      ${step(4, `در ⓘ (Details) گزینه‌ی <b>Show in Share Sheet</b> را روشن کن. بالای میان‌بر، ورودی را روی <b>URLs</b> و <b>Text</b> بگذار و «If there's no input» را <b>Get Clipboard</b> کن.`)}
+      ${step(5, `اکشن <b>Execute Command</b> از a-Shell را اضافه کن و این متن را در آن paste کن. بعد مکان‌نما را <b>بین آخرین دو علامت "</b> ببر و متغیر <b>Shortcut Input</b> را از بالای کیبورد بزن. اگر گزینه‌ای برای باز شدن a-Shell داشت، روشنش کن.${code(SC_CMD + '"', 'c2')}`)}
+      ${step(6, `اکشن <b>Get File</b> از a-Shell با نام <b class="ltr">cf.mp4</b>، و بعدش <b>Save to Photo Album</b>.${code('cf.mp4', 'c3')}`)}
+      ${step(7, `اکشن <b>Get File</b> از a-Shell با نام <b class="ltr">cf.txt</b>، و بعدش <b>Show Result</b> (کپشن را نشان می‌دهد؛ ذخیره نمی‌شود).${code('cf.txt', 'c4')}`)}
+    </div>
+    <div class="cap center" style="margin-top:8px;line-height:1.8">نام دکمه‌ها ممکن است در نسخه‌ی تو کمی فرق کند. برای بعداً به‌روز کردن yt-dlp، همان دستور مرحله‌ی ۲ را دوباره بزن.</div>
+    <button class="cta" id="scDone" style="margin-top:10px">ساختمش؛ ${u ? 'دانلود کن' : 'تمام'}</button>`);
+  ov.querySelector('#scStore').onclick = () => { quiet(); location.href = 'https://apps.apple.com/app/a-shell/id1473805438'; };
+  ov.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try{ await navigator.clipboard.writeText(ov.querySelector('#' + b.dataset.cp).textContent); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } });
+  ov.querySelector('#scDone').onclick = () => { LS.set('scOk', true); ov.remove(); if (u) dlOnPhone(u); };
+}
+function dlSettings(){
+  const t = dlTools, br = [['', 'خاموش'], ['firefox', 'Firefox'], ['chrome', 'Chrome'], ['edge', 'Edge']];
+  const ov = sheet(`<div class="tt center" style="margin-bottom:12px">تنظیمات دانلود</div>
+    <div class="panel" style="padding:12px 16px">
+      <div style="font-size:15px;font-weight:600">ورود از مرورگر کامپیوتر</div>
+      <div class="cap" style="line-height:1.8;margin:2px 0 10px">برای پیج‌های خصوصی، یا وقتی اینستاگرام ورود بخواهد، yt-dlp از ورودِ همین مرورگر روی کامپیوتر استفاده می‌کند. Firefox از همه مطمئن‌تر است؛ Chrome و Edge گاهی اجازه نمی‌دهند.</div>
+      ${online ? `<div class="seg" id="dlCk"><i class="thumb" style="width:calc((100% - 8px) / 4);transform:translateX(${-Math.max(0, br.findIndex(b => b[0] === (t.cookies || ''))) * 100}%)"></i>${br.map(([k, l]) => `<button data-ck="${k}" class="${(t.cookies || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : '<div class="cap">کامپیوتر در دسترس نیست</div>'}
+    </div>
+    <div class="panel" style="padding:12px 16px;margin-top:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1"><div style="font-size:15px;font-weight:600">کیفیت بالای یوتیوب (ffmpeg)</div><div class="cap" style="line-height:1.8">${!online ? 'کامپیوتر در دسترس نیست' : t.ffmpeg ? '✓ نصب است؛ یوتیوب تا 1080p' : t.ffBusy ? esc(t.msg || 'در حال دریافت…') : 'بدون آن یوتیوب با کیفیت پایین‌تر می‌آید. یک بار، حدود ۱۰۰ مگابایت.'}</div></div>
+      ${online && !t.ffmpeg && !t.ffBusy ? `<button class="chip on lg" id="dlFF" style="height:38px">دریافت</button>` : ''}</div>
+    </div>
+    <button class="dark lg" id="dlGuide" style="width:100%;margin-top:10px;flex:none">${I('phone',17)} راهنمای دانلود روی آیفون</button>`);
+  const seg = ov.querySelector('#dlCk');
+  if (seg) seg.querySelectorAll('button').forEach((b, i) => b.onclick = async () => {
+    seg.querySelector('.thumb').style.transform = `translateX(${-i * 100}%)`;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    try{ const r = await api('/api/dl', {cookies: b.dataset.ck}); dlTools = r.tools || dlTools; toast(b.dataset.ck ? '✓ ورود از ' + b.textContent : 'ورود از مرورگر خاموش شد'); }catch(e){ toast(e.message, true); }
+  });
+  const ff = ov.querySelector('#dlFF'); if (ff) ff.onclick = async () => { try{ const r = await api('/api/dl', {tool: 'ffmpeg'}); dlTools = r.tools || dlTools; ov.remove(); toast('دریافت ffmpeg روی کامپیوتر شروع شد'); dlPoll(true); }catch(e){ toast(e.message, true); } };
+  ov.querySelector('#dlGuide').onclick = () => { ov.remove(); dlPhoneSetup(''); };
 }
 
 // ---------- from PC
@@ -2533,7 +2690,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۱${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۲${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   accountAFTER();
