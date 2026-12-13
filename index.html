@@ -20,7 +20,7 @@
   --inner:rgba(8,8,12,.42);--dot:rgba(255,255,255,.075);--sep:rgba(84,84,88,.6);--shadow:0 24px 60px rgba(0,0,0,.42);
   --pri:linear-gradient(180deg,rgba(255,255,255,.96),rgba(222,222,228,.92));--priTxt:#111;
   --amb1:#3a3a3e;--amb2:#2c2c2e;--amb3:#222224;--ambA:.28;
-  --comp:linear-gradient(180deg,rgba(62,62,66,.42),rgba(26,26,28,.5));--full:rgba(20,20,22,.94);--nav:rgba(40,40,44,.45);--navAct:rgba(255,255,255,.13);
+  --comp:linear-gradient(180deg,rgba(62,62,66,.42),rgba(26,26,28,.5));--full:rgba(20,20,22,.94);--fullS:#141416;--nav:rgba(40,40,44,.45);--navAct:rgba(255,255,255,.13);
   --field:rgba(0,0,0,.28);--ov:rgba(0,0,0,.55);--sheet:rgba(30,30,34,.72);--backf:blur(1.4px) brightness(.7);
 }
 :root[data-theme=light]{
@@ -29,7 +29,7 @@
   --inner:rgba(236,236,242,.75);--dot:rgba(0,0,0,.09);--sep:rgba(60,60,67,.16);--shadow:0 18px 44px rgba(40,40,80,.10);
   --pri:linear-gradient(180deg,#2c2c31,#111114);--priTxt:#fff;
   --amb1:#ffffff;--amb2:#d9d9de;--amb3:#e4e4e9;--ambA:.6;
-  --comp:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));--full:rgba(250,250,252,.95);--nav:rgba(255,255,255,.6);--navAct:rgba(0,0,0,.065);
+  --comp:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));--full:rgba(250,250,252,.95);--fullS:#f7f7f9;--nav:rgba(255,255,255,.6);--navAct:rgba(0,0,0,.065);
   --field:rgba(255,255,255,.7);--ov:rgba(0,0,0,.25);--sheet:rgba(248,248,252,.82);--backf:blur(1.2px) opacity(.55);
 }
 /* iOS can over-report the bottom inset in home-screen mode; the home bar never needs more than 34px */
@@ -114,13 +114,14 @@ body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 .blk{position:relative;margin-top:14px}
 .blk[data-b=chips]{margin-top:16px}.blk[data-b=keys]{margin-top:16px}
 .cw{position:relative;display:flex;flex-direction:column}
-.cw>.cbox{order:1}.cw>.dstrip{order:2}.cw>.cmeta{order:3}.cw>.crow{order:4}
+.cw>.cbox{order:1}.cw>.dstrip{order:2}.cw>.crow{order:4}
 .cw.up>.crow{order:0;margin:0 0 14px}
 .crow.flip{flex-direction:row-reverse}
-.cmeta{display:flex;justify-content:flex-end;margin-top:10px;min-height:0}
-#cnt{height:26px;padding:0 11px;border-radius:13px;background:var(--btn);font-size:11.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-#cnt:empty{display:none}
-.cbox{position:relative;border-radius:30px;background:var(--comp);padding:14px 16px 14px}
+.cntp{margin-right:auto;min-width:36px;height:34px;padding:0 10px;border-radius:17px;background:var(--btn);color:var(--muted);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:color .3s}
+.cntp:empty{display:none}.cntp.ok{color:#34C759}
+.fchips .cntp{height:30px;min-width:32px;font-size:12px;margin-right:2px}
+#chips{flex-wrap:nowrap!important}
+.cbox{position:relative;border-radius:30px;background:var(--comp);padding:14px 16px 14px;backdrop-filter:none;-webkit-backdrop-filter:none}
 .cbox textarea{width:100%;min-height:calc(235px * var(--bh,1));max-height:calc(58vh * var(--bh,1));border:0;outline:0;background:transparent;resize:none;font-size:var(--wfs,17.5px);line-height:1.95;display:block}
 .crow{display:flex;align-items:center;gap:8px;margin-top:16px}
 .crow .rb{width:44px;height:44px}
@@ -139,10 +140,9 @@ body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 .ledit .small{flex:none;width:auto;height:36px;padding:0 14px;border-radius:18px;font-size:13.5px;font-weight:650}
 .ledit>div{min-width:0}
 .ledit{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:var(--sheet);box-shadow:0 6px 20px rgba(0,0,0,.25);margin-top:6px}
-.cw.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;bottom:calc(var(--sb) + 6px);z-index:30;display:flex;flex-direction:column;margin:0!important;border-radius:30px;background:var(--full);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);overflow:hidden}
+.cw.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;bottom:calc(var(--sb) + 6px);z-index:30;display:flex;flex-direction:column;margin:0!important;border-radius:30px;background:var(--fullS,var(--full))}
 .cw.full .cbox{flex:1;min-height:0;display:flex;flex-direction:column;background:none;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none}
-.cw.full .cbox textarea{flex:1;min-height:0;max-height:none;font-size:calc(var(--wfs,17.5px) - 1.5px);line-height:1.36;padding:62px 16px 22px 18px;overflow-y:auto}
-.cw.full .cmeta{margin:0;padding:4px 14px 2px}
+.cw.full .cbox textarea{flex:1;min-height:0;max-height:none;font-size:var(--wffs,16px);line-height:1.36;padding:62px 16px 22px 18px;overflow-y:auto}
 .cw.full>.crow{order:4!important;margin:0!important}
 .cw.full{box-shadow:inset 0 0 0 .7px var(--rim),0 0 0 .5px var(--edge)}
 .cw.full .dstrip{padding:0 14px}
@@ -152,7 +152,8 @@ body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 .fbar>*{pointer-events:auto}
 .glass{background:var(--btn);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6)}
 .fbar .rb{width:44px;height:44px}
-.fbar .fchips{display:flex;gap:4px;padding:4px;border-radius:22px}
+.fbar .fchips{display:flex;align-items:center;gap:4px;padding:4px;border-radius:22px}
+.fbar .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sheet)}
 body.full .nav,body.full .navs,body.full .fade{display:none!important}
 .send{width:44px;height:44px;border-radius:50%;background:var(--pri);color:var(--priTxt);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 8px 22px rgba(0,0,0,.3)}
 .keys{display:flex;justify-content:space-between;margin-top:16px}
@@ -204,11 +205,11 @@ textarea.field{resize:vertical;line-height:1.8}
 @keyframes swap{from{opacity:0;transform:rotate(-120deg) scale(.5)}}
 .view.in-tab{animation:none}
 /* switching tabs: only the boxes move, and only a little; titles and text stay put */
-.view.in-tab .panel:not(.cbox),.view.in-tab .note,.view.in-tab .fcard,.view.in-tab .tile,.view.in-tab>.car{animation:boxIn .38s var(--ease) both;animation-delay:calc(var(--d,0) * 18ms + var(--t0,0ms))}
+.view.in-tab .panel:not(.cbox),.view.in-tab .note,.view.in-tab .fcard,.view.in-tab .tile,.view.in-tab>.car{animation:boxIn .38s var(--ease) backwards;animation-delay:calc(var(--d,0) * 18ms + var(--t0,0ms))}
 @keyframes boxIn{from{opacity:calc(1 - .16 * var(--m,1));translate:0 calc(5px * var(--m,1));scale:calc(1 - .006 * var(--m,1))}}
 .view.in-tab .car .tile{animation:none}
 /* the writing box: one small nudge */
-.view.in-tab .cbox{animation:nudge .42s cubic-bezier(.3,.9,.3,1.1) both;animation-delay:var(--t0,0ms)}
+.view.in-tab .cbox{animation:nudge .42s cubic-bezier(.3,.9,.3,1.1) backwards;animation-delay:var(--t0,0ms)}
 @keyframes nudge{0%{translate:0 calc(4px * var(--m,1));scale:calc(1 - .01 * var(--m,1))}60%{translate:0 calc(-1px * var(--m,1));scale:calc(1 + .002 * var(--m,1))}100%{translate:0 0;scale:1}}
 @keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
 @keyframes vback{from{opacity:0;transform:translateX(40px)}}
@@ -244,9 +245,7 @@ textarea.field{resize:vertical;line-height:1.8}
 .tl.undo{color:var(--txt);background:var(--btn)}
 .tl svg{transition:transform .35s var(--spring)}
 .tl.undo svg{transform:rotate(-20deg)}
-#cnt{transition:color .3s}
-#cnt.ok{color:#34C759}
-#t.fixed{animation:flash .9s var(--ease)}
+.cbox.fixed::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:flash .9s var(--ease) forwards}
 @keyframes flash{0%{background:rgba(52,199,89,.14)}100%{background:transparent}}
 /* nav drag */
 .nav{touch-action:none}
@@ -482,7 +481,7 @@ const GRET = (() => {                         // coming back from Google's sign-
 })();
 keepURL();
 
-const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3, motion:1, font:'flow', fs:17.5}, LS.get('opts', {}));
+const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3, motion:1, font:'flow', fs:17.5, ffs:16}, LS.get('opts', {}));
 let notes = LS.get('notes', []);
 let dels = LS.get('dels', []);    // ids deleted on the phone that the PC still has
 (() => {                           // notes left in the old "queue" join the new sync model
@@ -553,7 +552,7 @@ function splitTitle(t){
   const w = String(t || '').trim().split(/\s+/);
   if (w.length < 4) return `${esc(t)}`;
   const k = Math.ceil(w.length / 2);
-  return `${esc(w.slice(0, k).join(' '))}<br><span class="lt" style="color:var(--txt)">${esc(w.slice(k).join(' '))}</span>`;
+  return `${esc(w.slice(0, k).join(' '))}<br><span class="lt">${esc(w.slice(k).join(' '))}</span>`;
 }
 
 // =====================================================================  iOS home-screen layout fix
@@ -605,8 +604,10 @@ async function ping(){
     setOnline(r.ok);
   }catch(e){ setOnline(false); }
 }
-setInterval(ping, 4000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+let pingT = 0;
+function pingLoop(){ clearTimeout(pingT); ping().finally(() => { pingT = setTimeout(pingLoop, document.hidden ? 30000 : online ? 5000 : 12000); }); }
+pingT = setTimeout(pingLoop, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pingLoop(); });
 
 // =====================================================================  navigation
 const TABS = [['type','keyboard','تایپ'],['notes','note','یادداشت‌ها'],['files','folder','فایل‌ها'],['set','gear','تنظیمات']];
@@ -829,7 +830,6 @@ V.type = () => {
     <div class="fbar"><div class="fchips glass" id="fchips">${chipsHTML(true)}</div><button class="rb lg glass" id="fMin" aria-label="بستن تمام‌صفحه">${I('mini',20)}</button></div>
     <div class="panel cbox"><textarea id="t" dir="auto" placeholder="اینجا بنویس…"></textarea></div>
     <div class="dstrip" id="dstrip" style="${draftAtt.length ? '' : 'display:none'}">${draftAtt.map(a => attTile(a, true)).join('')}</div>
-    <div class="cmeta"><span class="cap" id="cnt"></span></div>
     <div class="crow ${LAY.flip ? 'flip' : ''}" style="zoom:${LAY.z.tools}">
       ${editLay ? `<div class="bctl tc" data-for="tools"><button data-up="1" aria-label="بالا/پایین کادر">⇅</button><button data-flip="1" aria-label="جابه‌جایی دو طرف">⇄</button><button data-sz="-1">−</button><button data-sz="1">+</button><span class="bl">ابزارها</span></div>` : ''}
       <div class="tpill tools"><button class="tl" id="expand" aria-label="تمام‌صفحه">${I('maxi',18)}</button><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button><button class="tl" id="tAtt" aria-label="پیوست">${I('attach',18)}</button></div>
@@ -889,14 +889,15 @@ function applyLook(){
     r.setProperty('--ff', `"Flow-${f[0]}"`);
   } else r.setProperty('--ff', f[0] === 'system' ? '-apple-system' : 'FlowFa');
   r.setProperty('--wfs', (opts.fs || 17.5) + 'px');
+  r.setProperty('--wffs', (opts.ffs || 16) + 'px');
   r.setProperty('--m', opts.motion ?? 1);
   r.setProperty('--bh', LAY.bh || 1);
 }
 applyLook();
 function chipsHTML(small){
   const h = small ? 'height:30px;font-size:12px;padding:0 11px' : '';
-  return [['fluent','sparkles','روان‌سازی'],['spell','spell','املا'],['saveAlso','bookmark', small ? 'ذخیره' : 'ذخیره هم بشه']].map(([k,i,l]) =>
-    `<button class="chip lg ${opts[k] ? 'on' : ''}" data-opt="${k}" style="${h}">${I(i, small ? 13 : 15)} ${l}</button>`).join('');
+  return [['fluent','sparkles','روان‌سازی'],['spell','spell','املا'],['saveAlso','bookmark','ذخیره']].map(([k,i,l]) =>
+    `<button class="chip lg ${opts[k] ? 'on' : ''}" data-opt="${k}" style="${h}">${I(i, small ? 13 : 15)} ${l}</button>`).join('') + '<span class="cntp"></span>';
 }
 AFTER.type = (_, keep) => {
   const ta = $('#t');
@@ -987,22 +988,24 @@ async function pcClipboard(){
 // ---------- composer helpers: counter, live correction
 let cleared = '', clearT;
 const cnt = (state) => {
-  const c = $('#cnt'), ta = $('#t'); if (!c || !ta) return;
-  c.classList.toggle('ok', state === 'done');
-  c.innerHTML = state === 'busy' ? '<span class="spin" style="width:11px;height:11px;vertical-align:-1px"></span> در حال اصلاح…'
-    : state === 'done' ? '✓ اصلاح شد'
-    : ta.value ? fa([...ta.value].length) + ' کاراکتر' : '';
-  if (state === 'done') setTimeout(() => { const x = $('#cnt'); if (x && x.classList.contains('ok')) cnt(); }, 1800);
+  const ta = $('#t'); if (!ta) return;
+  const html = state === 'busy' ? '<span class="spin" style="width:12px;height:12px"></span>' : state === 'done' ? '✓' : ta.value ? fa([...ta.value].length) : '';
+  document.querySelectorAll('.cntp').forEach(c => { c.classList.toggle('ok', state === 'done'); c.innerHTML = html; c.title = 'تعداد کاراکتر'; });
+  if (state === 'done') setTimeout(() => { const x = document.querySelector('.cntp'); if (x && x.classList.contains('ok')) cnt(); }, 1500);
 };
 let liveT, liveSeq = 0, cleanText = null, liveWords = 0;     // cleanText: text that is already spell-checked
 const words = t => (String(t).trim().match(/\S+/g) || []).length;
 const liveOn = () => (opts.live === 'smart' || opts.live === 'always') && (opts.spell || opts.fluent) && (AI.key || online);
-function liveSched(){                           // only after every N new words, not on each keystroke
-  clearTimeout(liveT);
+const doneWords = t => words(String(t).slice(0, String(t).search(/\S*$/)));   // words that are finished (followed by a space)
+let liveBusy = false, liveAgain = false, liveIdle = 0;
+function liveSched(){                           // after every N finished words: not on each keystroke, and typing on doesn't postpone it
   const ta = $('#t'); if (!ta || !liveOn()) return;
-  if (!ta.value.trim()){ liveWords = 0; return; }
-  if (Math.abs(words(ta.value) - liveWords) < (opts.every || 3)) return;
-  liveT = setTimeout(liveRun, /[\s.,!?،؛؟]$/.test(ta.value) ? 250 : 900);
+  if (!ta.value.trim()){ liveWords = 0; clearTimeout(liveT); liveT = 0; return; }
+  clearTimeout(liveIdle);                                                     // stopped typing for a moment: the last word counts as finished too
+  if (Math.abs(words(ta.value) - liveWords) >= (opts.every || 3)) liveIdle = setTimeout(() => liveBusy ? (liveAgain = true) : liveRun(true), 1300);
+  if (Math.abs(doneWords(ta.value) - liveWords) < (opts.every || 3)) return;
+  if (liveBusy){ liveAgain = true; return; }
+  if (!liveT) liveT = setTimeout(liveRun, 60);                                // N words just finished: go now, typing on doesn't postpone it
 }
 function putText(ta, from, to){                 // swap text in the box without losing the caret
   const atEnd = ta.selectionStart === ta.value.length;
@@ -1011,19 +1014,27 @@ function putText(ta, from, to){                 // swap text in the box without 
   const p = atEnd ? to.length : Math.max(0, Math.min(to.length, pos + to.length - from.length));
   if (document.activeElement === ta) ta.setSelectionRange(p, p);
   LS.set('draft', to);
-  ta.classList.remove('fixed'); void ta.offsetWidth; ta.classList.add('fixed');
+  const bx = ta.closest('.cbox'); if (bx){ bx.classList.remove('fixed'); void bx.offsetWidth; bx.classList.add('fixed'); }
 }
-async function liveRun(){
-  const ta = $('#t'); if (!ta) return;
-  const src = ta.value; if (!src.trim() || src === cleanText) return;
-  const seq = ++liveSeq; cnt('busy'); liveWords = words(src);
+async function liveRun(all){
+  liveT = 0;
+  const ta = $('#t'); if (!ta || liveBusy || $('.ov')) return;           // never change the text under an open sheet
+  if (all !== true) all = false;
+  const src = all ? ta.value : ta.value.slice(0, ta.value.search(/\S*$/));   // only whole words: the one being typed is left alone
+  if (!src.trim() || src === cleanText) return;
+  liveBusy = true;
+  const seq = ++liveSeq; cnt('busy');
   let out;
-  try{ out = await aiFix(src, true, false); }catch(e){ if (seq === liveSeq) cnt(); return; }
+  try{ out = await aiFix(src, true, false); }catch(e){ out = null; }
+  liveBusy = false;
   const now = $('#t');
-  if (seq !== liveSeq || !now || !now.value.startsWith(src)){ if (seq === liveSeq) cnt(); return; }   // edited in the middle meanwhile: skip
-  const to = out + now.value.slice(src.length);                                  // keep whatever was typed after it
-  cleanText = now.value === src ? out : null; liveWords = words(to);
-  if (out !== src){ putText(now, now.value, to); cnt('done'); } else cnt();
+  if (out == null || seq !== liveSeq || !now || !now.value.startsWith(src)){ if (seq === liveSeq) cnt(); }   // failed, or edited in the middle meanwhile
+  else {
+    const to = out + now.value.slice(src.length);                                 // keep whatever was typed after it
+    cleanText = out; liveWords = words(out);                                       // only what was checked counts
+    if (out !== src){ putText(now, now.value, to); cnt('done'); } else cnt();
+  }
+  if (liveAgain){ liveAgain = false; liveSched(); }
 }
 async function pastedFix(seg){                   // pasted text is complete, so it can be fixed (and polished) right away
   if (opts.live === 'off' || !(opts.spell || opts.fluent) || !(AI.key || online) || !seg.trim()) return;
@@ -1453,7 +1464,7 @@ AFTER.catlist = () => {
 function noteCard(n, i = 0){
   const st = (n.sync && PC && K ? '<span>⇡ همگام‌نشده</span>' : '') + (n.ai === 'pending' ? '<span><span class="spin" style="width:10px;height:10px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? '<span style="color:#FF9F0A">⚠ دسته‌بندی نشد</span>' : '');
   return `<button class="panel note" data-note="${esc(n.id)}" style="display:block;width:100%;text-align:right;--i:${Math.min(i, 12)}">
-    <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-size:15.5px;font-weight:650;line-height:1.6" dir="auto">${esc(n.title || n.text.slice(0, 60) || ((n.att || [])[0] || {}).name || '')}</div>${n.pinned ? I('pin',16) : ''}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px"><div style="font-size:15.5px;font-weight:650;line-height:1.6;color:var(--txt)" dir="auto">${esc(n.title || n.text.slice(0, 60) || ((n.att || [])[0] || {}).name || '')}</div>${n.pinned ? I('pin',16) : ''}</div>
     <div style="font-size:13.5px;color:var(--muted);line-height:1.8;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" dir="auto">${esc(n.summary || n.text.slice(0, 180))}</div>
     <div class="cap" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><span>${fmtTime(n.created)}</span>${(n.att || []).length ? `<span style="display:inline-flex;align-items:center;gap:3px">${I('attach',12)} ${fa(n.att.length)}</span>` : ''}${st}</div></button>`;
 }
@@ -1524,7 +1535,7 @@ V.note = id => {
   <div style="display:flex;justify-content:center;margin-top:4px;height:214px;position:relative">${tileCard(p, ic, esc(catOf(n)), fmtDate(n.created),{w:180,h:214,inner:132,os:76,lock:n.pinned,style:'left:50%;transform:translateX(-50%)'})}</div>
   <div class="center" style="margin-top:16px">${n.pinned ? `<span class="badge"><b>${I('pin',12,'currentColor',2.2)} سنجاق</b></span>` : ''}
     ${n.ai === 'pending' ? '<span class="cap"><span class="spin" style="width:11px;height:11px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? `<span class="cap" style="color:#FF9F0A">⚠ ${esc(n.aiError || 'دسته‌بندی نشد')}</span>` : ''}</div>
-  <div class="h1 center" style="font-size:27px;margin-top:6px;color:var(--txt)" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
+  <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
     ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + (trOf(n).to === 'fa' ? ' ترجمه‌ی فارسی' : ' ترجمه‌ی انگلیسی') + '</b></span>' : ''}
@@ -2500,9 +2511,14 @@ V.set = () => {
   <div class="panel" style="padding:2px 16px">
     ${row('sFont','note','فونت', (FONTS.find(f => f[0] === opts.font) || FONTS[0])[1])}
     <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">اندازه‌ی متن نوشتن</span><span class="cap" id="fsV" style="font-size:13.5px;color:var(--txt)">${fa(opts.fs)}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">اندازه‌ی متن نوشتن (معمولی)</span><span class="cap" id="fsV" style="font-size:13.5px;color:var(--txt)">${fa(opts.fs)}</span></div>
       <input type="range" class="range" id="sFs" min="14" max="24" step="0.5" value="${opts.fs}" style="--p:${(opts.fs - 14) * 10}%">
       <div class="cap" id="fsPrev" style="font-size:var(--wfs);line-height:1.7;color:var(--txt);margin-top:2px">نمونه‌ی متن: سلام، چی تو ذهنته؟</div>
+    </div>
+    <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">اندازه‌ی متن تمام‌صفحه</span><span class="cap" id="ffsV" style="font-size:13.5px;color:var(--txt)">${fa(opts.ffs)}</span></div>
+      <input type="range" class="range" id="sFfs" min="12" max="24" step="0.5" value="${opts.ffs}" style="--p:${(opts.ffs - 12) / 12 * 100}%">
+      <div class="cap" style="font-size:var(--wffs);line-height:1.36;color:var(--txt);margin-top:2px">نمونه‌ی متن تمام‌صفحه: سلام، چی تو ذهنته؟</div>
     </div>
     <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">ارتفاع کادر نوشتن</span><span class="cap" id="bhV" style="font-size:13.5px;color:var(--txt)">${fa(Math.round(LAY.bh * 100))}٪</span></div>
@@ -2517,7 +2533,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۰${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۱${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   accountAFTER();
@@ -2563,6 +2579,8 @@ AFTER.set = () => {
   };
   const fs = $('#sFs');
   fs.oninput = () => { opts.fs = +fs.value; fs.style.setProperty('--p', (opts.fs - 14) * 10 + '%'); $('#fsV').textContent = fa(opts.fs); LS.set('opts', opts); applyLook(); };
+  const ffs = $('#sFfs');
+  ffs.oninput = () => { opts.ffs = +ffs.value; ffs.style.setProperty('--p', (opts.ffs - 12) / 12 * 100 + '%'); $('#ffsV').textContent = fa(opts.ffs); LS.set('opts', opts); applyLook(); };
   const bh = $('#sBh');
   bh.oninput = () => { LAY.bh = +bh.value; bh.style.setProperty('--p', (LAY.bh - .6) / 1.4 * 100 + '%'); $('#bhV').textContent = fa(Math.round(LAY.bh * 100)) + '٪'; saveLay(); };
   $('#sLay').onclick = () => { editLay = true; stack = []; tab = 'type'; render(); };
