@@ -35,7 +35,7 @@
 /* iOS can over-report the bottom inset in home-screen mode; the home bar never needs more than 34px */
 :root{--sb:min(env(safe-area-inset-bottom),34px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg0);color:var(--txt);font-family:FlowFa,-apple-system,BlinkMacSystemFont,FlowLat,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html,body{height:100%;background:var(--bg0);color:var(--txt);font-family:var(--ff,FlowFa),FlowFa,-apple-system,BlinkMacSystemFont,FlowLat,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
 button,input,textarea,select{font-family:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
@@ -111,22 +111,42 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 .fade{position:fixed;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,var(--bg0));opacity:.85;z-index:15;pointer-events:none}
 body.kb .nav,body.kb .navs,body.kb .fade{display:none}
 /* composer */
-.cw{position:relative;margin-top:14px}
-.cbox{position:relative;border-radius:30px;background:var(--comp);padding:14px 16px 26px}
-.cbox textarea{width:100%;min-height:188px;max-height:46vh;border:0;outline:0;background:transparent;resize:none;font-size:17.5px;line-height:1.95;display:block}
-.cbox #cnt{position:absolute;left:18px;bottom:7px;font-size:11px;pointer-events:none}
-.crow{display:flex;align-items:center;gap:8px;margin-top:20px}
+.blk{position:relative;margin-top:14px}
+.blk[data-b=chips]{margin-top:16px}.blk[data-b=keys]{margin-top:16px}
+.cw{position:relative;display:flex;flex-direction:column}
+.cw>.cbox{order:1}.cw>.dstrip{order:2}.cw>.cmeta{order:3}.cw>.crow{order:4}
+.cw.up>.crow{order:0;margin:0 0 14px}
+.crow.flip{flex-direction:row-reverse}
+.cmeta{display:flex;justify-content:flex-end;margin-top:10px;min-height:0}
+#cnt{height:26px;padding:0 11px;border-radius:13px;background:var(--btn);font-size:11.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#cnt:empty{display:none}
+.cbox{position:relative;border-radius:30px;background:var(--comp);padding:14px 16px 14px}
+.cbox textarea{width:100%;min-height:calc(235px * var(--bh,1));max-height:calc(58vh * var(--bh,1));border:0;outline:0;background:transparent;resize:none;font-size:var(--wfs,17.5px);line-height:1.95;display:block}
+.crow{display:flex;align-items:center;gap:8px;margin-top:16px}
 .crow .rb{width:44px;height:44px}
 .tpill{display:flex;align-items:center;height:44px;padding:0 4px;border-radius:22px;background:var(--btn)}
 .tpill .tl{width:35px;height:36px;border-radius:18px}
 .crow>*{flex-shrink:0}.crow>span{flex-shrink:1}
 .fbar{display:none}
+.view.edit .blk{outline:1.5px dashed var(--muted);outline-offset:6px;border-radius:24px;margin-top:34px}
+.view.edit .blk>*:not(.bctl),.view.edit .crow>*{pointer-events:none}
+.view.edit .crow{outline:1.5px dashed #0A84FF;outline-offset:4px;border-radius:24px;position:relative;margin-top:34px}
+.view.edit .cw.up>.crow{margin:0 0 30px}
+.bctl{position:absolute;top:-30px;left:6px;z-index:5;display:flex;gap:4px;padding:3px;border-radius:16px;background:var(--sheet);box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:auto!important;zoom:1}
+.bctl button{width:30px;height:26px;border-radius:12px;background:var(--btn);display:flex;align-items:center;justify-content:center;color:var(--txt);font-size:13px;font-weight:700}
+.bctl .bl{font-size:11px;color:var(--muted);padding:0 6px;display:flex;align-items:center;white-space:nowrap}
+.bctl.tc{left:auto;right:6px;top:-30px}
+.ledit .small{flex:none;width:auto;height:36px;padding:0 14px;border-radius:18px;font-size:13.5px;font-weight:650}
+.ledit>div{min-width:0}
+.ledit{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:var(--sheet);box-shadow:0 6px 20px rgba(0,0,0,.25);margin-top:6px}
 .cw.full{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;bottom:calc(var(--sb) + 6px);z-index:30;display:flex;flex-direction:column;margin:0!important;border-radius:30px;background:var(--full);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);overflow:hidden}
-.cw.full .cbox{flex:1;min-height:0;display:flex;flex-direction:column;background:none;border-radius:0;padding:0}
-.cw.full .cbox textarea{flex:1;min-height:0;max-height:none;font-size:16px;line-height:1.36;padding:62px 16px 22px 18px;overflow-y:auto}
-.cw.full .cbox #cnt{bottom:4px;left:20px}
+.cw.full .cbox{flex:1;min-height:0;display:flex;flex-direction:column;background:none;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none}
+.cw.full .cbox textarea{flex:1;min-height:0;max-height:none;font-size:calc(var(--wfs,17.5px) - 1.5px);line-height:1.36;padding:62px 16px 22px 18px;overflow-y:auto}
+.cw.full .cmeta{margin:0;padding:4px 14px 2px}
+.cw.full>.crow{order:4!important;margin:0!important}
+.cw.full{box-shadow:inset 0 0 0 .7px var(--rim),0 0 0 .5px var(--edge)}
 .cw.full .dstrip{padding:0 14px}
-.cw.full .crow{margin:0;padding:6px 10px 10px}
+.cw.full .crow{margin:0;padding:6px 10px 10px;zoom:1!important}
 .cw.full #expand{display:none}
 .cw.full .fbar{display:flex;position:absolute;top:0;left:0;right:0;z-index:3;align-items:center;justify-content:space-between;padding:10px 10px 18px;background:linear-gradient(180deg,var(--full) 45%,transparent);pointer-events:none}
 .fbar>*{pointer-events:auto}
@@ -185,11 +205,11 @@ textarea.field{resize:vertical;line-height:1.8}
 .view.in-tab{animation:none}
 /* switching tabs: only the boxes move, and only a little; titles and text stay put */
 .view.in-tab .panel:not(.cbox),.view.in-tab .note,.view.in-tab .fcard,.view.in-tab .tile,.view.in-tab>.car{animation:boxIn .38s var(--ease) both;animation-delay:calc(var(--d,0) * 18ms + var(--t0,0ms))}
-@keyframes boxIn{from{opacity:.55;translate:0 5px;scale:.985}}
+@keyframes boxIn{from{opacity:calc(1 - .16 * var(--m,1));translate:0 calc(5px * var(--m,1));scale:calc(1 - .006 * var(--m,1))}}
 .view.in-tab .car .tile{animation:none}
 /* the writing box: one small nudge */
 .view.in-tab .cbox{animation:nudge .42s cubic-bezier(.3,.9,.3,1.1) both;animation-delay:var(--t0,0ms)}
-@keyframes nudge{0%{translate:0 4px;scale:.99}60%{translate:0 -1px;scale:1.002}100%{translate:0 0;scale:1}}
+@keyframes nudge{0%{translate:0 calc(4px * var(--m,1));scale:calc(1 - .01 * var(--m,1))}60%{translate:0 calc(-1px * var(--m,1));scale:calc(1 + .002 * var(--m,1))}100%{translate:0 0;scale:1}}
 @keyframes vfwd{from{opacity:0;transform:translateX(-40px)}}
 @keyframes vback{from{opacity:0;transform:translateX(40px)}}
 .view.in-fwd .note,.view.in-back .note,.view.in-fwd .fcard{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms + 80ms + var(--t0,0ms))}
@@ -462,7 +482,7 @@ const GRET = (() => {                         // coming back from Google's sign-
 })();
 keepURL();
 
-const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3, anim:true}, LS.get('opts', {}));
+const opts = Object.assign({spell:false, fluent:false, saveAlso:false, preview:true, theme:'auto', live:'smart', level:3, every:3, motion:1, font:'flow', fs:17.5}, LS.get('opts', {}));
 let notes = LS.get('notes', []);
 let dels = LS.get('dels', []);    // ids deleted on the phone that the PC still has
 (() => {                           // notes left in the old "queue" join the new sync model
@@ -533,7 +553,7 @@ function splitTitle(t){
   const w = String(t || '').trim().split(/\s+/);
   if (w.length < 4) return `${esc(t)}`;
   const k = Math.ceil(w.length / 2);
-  return `${esc(w.slice(0, k).join(' '))}<br><span class="lt">${esc(w.slice(k).join(' '))}</span>`;
+  return `${esc(w.slice(0, k).join(' '))}<br><span class="lt" style="color:var(--txt)">${esc(w.slice(k).join(' '))}</span>`;
 }
 
 // =====================================================================  iOS home-screen layout fix
@@ -610,6 +630,7 @@ function renderNav(){
   $('#navs').onclick = side[1];
 }
 function goTab(t){
+  if (t !== 'type') editLay = false;
   if (tab !== t || stack.length){ stack = []; tab = t; render(); }
   if (tab === 'notes') sync(); if (tab === 'files') loadOutbox(); if (tab === 'set') loadSettings();   // each only re-draws if something changed
 }
@@ -696,7 +717,7 @@ function render(){
   const anim = key === lastKey ? '' : skipAnim ? 'settle' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
   skipAnim = false;
   lastKey = key; lastDepth = stack.length;
-  let cls = !opts.anim && (anim === 'in-tab' || anim === 'settle') ? '' : anim, delay = '';
+  let cls = anim === 'settle' || (anim === 'in-tab' && !opts.motion) ? '' : anim, delay = '';     // a swipe never animates
   if (anim){ lastAnim = anim; animAt = performance.now(); }
   else if (performance.now() - animAt < 900){ const el = Math.round(performance.now() - animAt); cls = lastAnim; delay = `animation-delay:${-el}ms;--t0:${-el}ms`; }
   const html = (V[cur.name] || V.type)(cur.arg);
@@ -795,27 +816,83 @@ function vpnHelp(){
 }
 
 // ---------- type
-V.type = () => `
-  <div class="top"><button class="rb lg" id="pcClip" aria-label="کلیپ‌بورد کامپیوتر">${I('clip',20)}</button>${pill()}<button class="rb lg" id="thBtn" aria-label="تم">${I(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun',21)}</button></div>
-  <div class="h1" style="margin-top:14px;font-size:36px">سلام!<br><span class="lt">چی تو ذهنته؟</span></div>
-  <div style="display:flex;gap:7px;margin-top:16px;flex-wrap:wrap" id="chips">${chipsHTML()}</div>
-  <div class="cw" id="comp">
+const LAY0 = {order: ['chips', 'box', 'keys'], bh: 1, z: {chips: 1, tools: 1, keys: 1}, up: false, flip: false};
+const LAY = Object.assign(JSON.parse(JSON.stringify(LAY0)), LS.get('lay', {}));
+const saveLay = () => { LS.set('lay', LAY); applyLook(); };
+let editLay = false;
+V.type = () => {
+  const ctl = (b, extra = '') => editLay ? `<div class="bctl" data-for="${b}"><button data-mv="-1" aria-label="بالا">↑</button><button data-mv="1" aria-label="پایین">↓</button><button data-sz="-1">−</button><button data-sz="1">+</button>${extra}</div>` : '';
+  const B = {
+    chips: `<div class="blk" data-b="chips">${ctl('chips', '<span class="bl">گزینه‌ها</span>')}<div style="display:flex;gap:7px;flex-wrap:wrap;zoom:${LAY.z.chips}" id="chips">${chipsHTML()}</div></div>`,
+    box: `<div class="blk" data-b="box">${ctl('box', '<span class="bl">کادر نوشتن</span>')}
+  <div class="cw ${LAY.up ? 'up' : ''}" id="comp">
     <div class="fbar"><div class="fchips glass" id="fchips">${chipsHTML(true)}</div><button class="rb lg glass" id="fMin" aria-label="بستن تمام‌صفحه">${I('mini',20)}</button></div>
-    <div class="cbox">
-      <textarea id="t" dir="auto" placeholder="اینجا بنویس…"></textarea>
-      <span class="cap" id="cnt"></span>
-    </div>
+    <div class="panel cbox"><textarea id="t" dir="auto" placeholder="اینجا بنویس…"></textarea></div>
     <div class="dstrip" id="dstrip" style="${draftAtt.length ? '' : 'display:none'}">${draftAtt.map(a => attTile(a, true)).join('')}</div>
-    <div class="crow">
+    <div class="cmeta"><span class="cap" id="cnt"></span></div>
+    <div class="crow ${LAY.flip ? 'flip' : ''}" style="zoom:${LAY.z.tools}">
+      ${editLay ? `<div class="bctl tc" data-for="tools"><button data-up="1" aria-label="بالا/پایین کادر">⇅</button><button data-flip="1" aria-label="جابه‌جایی دو طرف">⇄</button><button data-sz="-1">−</button><button data-sz="1">+</button><span class="bl">ابزارها</span></div>` : ''}
       <div class="tpill tools"><button class="tl" id="expand" aria-label="تمام‌صفحه">${I('maxi',18)}</button><button class="tl" id="tCopy" aria-label="کپی متن">${I('copy',18)}</button><button class="tl" id="tPaste" aria-label="جای‌گذاری">${I('paste',18)}</button><button class="tl" id="tClear" aria-label="پاک کردن همه">${I('eraser',18)}</button><button class="tl" id="tAtt" aria-label="پیوست">${I('attach',18)}</button></div>
       <span style="flex:1"></span>
       <button class="rb lg keep" data-act="save" aria-label="فقط ذخیره">${I('bookmark',18)}</button>
       <button class="rb lg keep" data-act="polish" aria-label="فقط روان کن">${I('sparkles',19)}</button>
       <button class="send keep" data-act="send" aria-label="ارسال">${I('send',19,'currentColor',0,'currentColor')}</button>
     </div>
-  </div>
-  <div class="keys">${[['enter','Enter'],['backspace','پاک'],['tab','Tab'],['space','فاصله'],['monitor','از PC']].map(([i,l]) =>
-    `<button class="${i==='monitor'?'':'keep'}" ${i==='monitor'?'id="pcClip2"':`data-key="${i}"`}><span class="rb lg">${I(i,20)}</span>${l}</button>`).join('')}</div>`;
+  </div></div>`,
+    keys: `<div class="blk" data-b="keys">${ctl('keys', '<span class="bl">کلیدهای کامپیوتر</span>')}<div class="keys" style="zoom:${LAY.z.keys}">${[['enter','Enter'],['backspace','پاک'],['tab','Tab'],['space','فاصله'],['monitor','از PC']].map(([i,l]) =>
+    `<button class="${i==='monitor'?'':'keep'}" ${i==='monitor'?'id="pcClip2"':`data-key="${i}"`}><span class="rb lg">${I(i,20)}</span>${l}</button>`).join('')}</div></div>`
+  };
+  const order = LAY.order.filter(k => B[k]).concat(Object.keys(B).filter(k => !LAY.order.includes(k)));
+  return (editLay ? `<div class="ledit">${I('maxi',18)}<div style="flex:1"><div style="font-weight:650;font-size:15px">چیدمان صفحه‌ی تایپ</div><div class="cap" style="line-height:1.6">↑↓ جابه‌جایی، − + اندازه‌ی کل بخش</div></div><button class="small lg" id="lReset" style="background:var(--btn)">بازنشانی</button><button class="small" id="lDone" style="background:var(--pri);color:var(--priTxt)">تمام</button></div>`
+    : `<div class="top"><button class="rb lg" id="pcClip" aria-label="کلیپ‌بورد کامپیوتر">${I('clip',20)}</button>${pill()}<button class="rb lg" id="thBtn" aria-label="تم">${I(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun',21)}</button></div>
+  <div class="h1" style="margin-top:14px;font-size:36px">سلام!<br><span class="lt">چی تو ذهنته؟</span></div>`)
+  + order.map(k => B[k]).join('');
+};
+function bindLayEdit(){
+  const v = $('#view'); if (!v || !editLay) return;
+  v.classList.add('edit');
+  const clamp = (x, a, b) => Math.round(Math.max(a, Math.min(b, x)) * 100) / 100;
+  v.querySelectorAll('.bctl').forEach(c => {
+    const b = c.dataset.for;
+    c.querySelectorAll('[data-mv]').forEach(x => x.onclick = () => {
+      const o = LAY.order.slice(), i = o.indexOf(b), j = i + +x.dataset.mv;
+      if (j < 0 || j >= o.length) return;
+      [o[i], o[j]] = [o[j], o[i]]; LAY.order = o; saveLay(); render();
+    });
+    c.querySelectorAll('[data-sz]').forEach(x => x.onclick = () => {
+      const d = +x.dataset.sz;
+      if (b === 'box') LAY.bh = clamp(LAY.bh + d * .1, .6, 2);
+      else LAY.z[b] = clamp(LAY.z[b] + d * .05, .75, 1.35);
+      saveLay(); render();
+      toast(b === 'box' ? 'ارتفاع کادر: ' + fa(Math.round(LAY.bh * 100)) + '٪' : 'اندازه: ' + fa(Math.round(LAY.z[b] * 100)) + '٪');
+    });
+    c.querySelectorAll('[data-up]').forEach(x => x.onclick = () => { LAY.up = !LAY.up; saveLay(); render(); });
+    c.querySelectorAll('[data-flip]').forEach(x => x.onclick = () => { LAY.flip = !LAY.flip; saveLay(); render(); });
+  });
+  $('#lDone').onclick = () => { editLay = false; render(); toast('✓ چیدمان ذخیره شد'); };
+  $('#lReset').onclick = () => { Object.assign(LAY, JSON.parse(JSON.stringify(LAY0))); saveLay(); render(); };
+}
+// look: font, writing size, motion strength, box height
+const FONTS = [['flow', 'پیش‌فرض برنامه', ''], ['system', 'فونت آیفون', ''], ['vazir', 'وزیرمتن', 'npm/@fontsource-variable/vazirmatn@5.3.1/files/vazirmatn-arabic-wght-normal.woff2|100 900'],
+  ['estedad', 'استعداد', 'npm/@fontsource-variable/estedad@5.3.1/files/estedad-arabic-wght-normal.woff2|100 900'], ['sahel', 'ساحل', 'npm/sahel-font@3.4.0/dist/Sahel-VF.woff2|300 900'],
+  ['shabnam', 'شبنم', 'npm/shabnam-font@5.0.0/dist/Shabnam.woff2|400;npm/shabnam-font@5.0.0/dist/Shabnam-Bold.woff2|700'],
+  ['plex', 'IBM Plex عربی', 'npm/@fontsource/ibm-plex-sans-arabic@5.3.1/files/ibm-plex-sans-arabic-arabic-400-normal.woff2|400;npm/@fontsource/ibm-plex-sans-arabic@5.3.1/files/ibm-plex-sans-arabic-arabic-600-normal.woff2|600;npm/@fontsource/ibm-plex-sans-arabic@5.3.1/files/ibm-plex-sans-arabic-arabic-700-normal.woff2|700'],
+  ['naskh', 'نسخ (کلاسیک)', 'npm/@fontsource/noto-naskh-arabic@5.3.1/files/noto-naskh-arabic-arabic-400-normal.woff2|400;npm/@fontsource/noto-naskh-arabic@5.3.1/files/noto-naskh-arabic-arabic-700-normal.woff2|700']];
+const MOTION = [[0, 'خاموش'], [1, 'ریز'], [2, 'متوسط'], [3.5, 'محسوس']];
+function applyLook(){
+  const r = document.documentElement.style;
+  const f = FONTS.find(x => x[0] === opts.font) || FONTS[0];
+  let st = document.getElementById('fontcss');
+  if (f[2]){
+    if (!st){ st = document.createElement('style'); st.id = 'fontcss'; document.head.appendChild(st); }
+    st.textContent = f[2].split(';').map(p => { const [u, w] = p.split('|'); return `@font-face{font-family:"Flow-${f[0]}";src:url(https://cdn.jsdelivr.net/${u}) format("woff2");font-weight:${w};font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}`; }).join('\n');
+    r.setProperty('--ff', `"Flow-${f[0]}"`);
+  } else r.setProperty('--ff', f[0] === 'system' ? '-apple-system' : 'FlowFa');
+  r.setProperty('--wfs', (opts.fs || 17.5) + 'px');
+  r.setProperty('--m', opts.motion ?? 1);
+  r.setProperty('--bh', LAY.bh || 1);
+}
+applyLook();
 function chipsHTML(small){
   const h = small ? 'height:30px;font-size:12px;padding:0 11px' : '';
   return [['fluent','sparkles','روان‌سازی'],['spell','spell','املا'],['saveAlso','bookmark', small ? 'ذخیره' : 'ذخیره هم بشه']].map(([k,i,l]) =>
@@ -861,11 +938,14 @@ AFTER.type = (_, keep) => {
     b.addEventListener('touchstart', e => { e.preventDefault(); run(); }, {passive:false});
     b.addEventListener('click', run);
   });
+  bindLayEdit();
   $('#expand').onclick = () => toggleFull(true);
   $('#fMin').onclick = () => toggleFull(false);
   $('#tAtt').onclick = () => pickAtt(null);
   bindDraftAtt();
-  $('#pcClip').onclick = $('#pcClip2').onclick = pcClipboard;
+  $('#pcClip2').onclick = pcClipboard;
+  if (editLay) return;
+  $('#pcClip').onclick = pcClipboard;
   $('#thBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 };
 function toggleFull(force){
@@ -1091,6 +1171,7 @@ async function doAction(kind, btn){
 // ---------- Gemini, straight from the phone (the PC is only a fallback)
 const FIX_SPELL = `You correct text typed on a phone by a Persian-speaking content creator.
 Fix ONLY spelling mistakes, typos, wrong or missing half-spaces (نیم‌فاصله) and obvious punctuation slips.
+NEVER delete the space between two separate words and NEVER glue two words into one. A normal space may only become a half-space where Persian spelling requires it inside ONE word (می‌روم، کتاب‌ها، خانه‌ام). Keep every other space, and keep spaces and line breaks at the very start and end exactly as given.
 Do not reword, reorder, translate, shorten or add anything. Keep the language exactly as written (Persian, English, Finglish or mixed), keep line breaks, emojis, links and code untouched.
 If nothing needs fixing, return the text unchanged.
 Return JSON: {"text": "<corrected text>"}`;
@@ -1161,7 +1242,15 @@ async function askAI(system, user){             // the phone's own key first; ot
 }
 async function aiFix(text, spelling, fluent, lvl){
   const r = await askAI(fluent ? fluentPrompt(lvl) : FIX_SPELL, text);
-  return String(r.text || '').trim() ? r.text : text;
+  const out = String(r.text || '');
+  if (!out.trim()) return text;
+  const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0];   // the model trims: put the edges back, or the next word gets glued on
+  let fixed = lead + out.trim() + trail;
+  if (!fluent){                                          // spelling only: a word may never disappear into its neighbour
+    const w = t => t.split(/\s+/).filter(Boolean).length;
+    if (w(fixed) < w(text) - Math.max(1, Math.round(w(text) * .08))) return text;
+  }
+  return fixed;
 }
 async function aiTest(){
   if (AI.key) return (await gemini('Reply with JSON {"reply": "..."} where reply is a very short friendly Persian greeting.', 'سلام')).reply;
@@ -1435,7 +1524,7 @@ V.note = id => {
   <div style="display:flex;justify-content:center;margin-top:4px;height:214px;position:relative">${tileCard(p, ic, esc(catOf(n)), fmtDate(n.created),{w:180,h:214,inner:132,os:76,lock:n.pinned,style:'left:50%;transform:translateX(-50%)'})}</div>
   <div class="center" style="margin-top:16px">${n.pinned ? `<span class="badge"><b>${I('pin',12,'currentColor',2.2)} سنجاق</b></span>` : ''}
     ${n.ai === 'pending' ? '<span class="cap"><span class="spin" style="width:11px;height:11px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? `<span class="cap" style="color:#FF9F0A">⚠ ${esc(n.aiError || 'دسته‌بندی نشد')}</span>` : ''}</div>
-  <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
+  <div class="h1 center" style="font-size:27px;margin-top:6px;color:var(--txt)" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
     ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + (trOf(n).to === 'fa' ? ' ترجمه‌ی فارسی' : ' ترجمه‌ی انگلیسی') + '</b></span>' : ''}
@@ -2402,7 +2491,24 @@ V.set = () => {
   <div class="panel" style="margin-top:10px;padding:12px 16px">
     <div style="font-size:15px;font-weight:500;margin-bottom:10px">ظاهر</div>
     <div class="seg" id="sTheme"><i class="thumb" style="transform:translateX(${-th * 100}%)"></i>${THEMES.map(([k,l]) => `<button data-th="${k}" class="${opts.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="lrow" style="margin-top:12px;padding-bottom:2px"><div style="flex:1"><div style="font-size:15px;font-weight:500">انیمیشن ورود تب‌ها</div><div class="cap">حرکت ریز کادرها هنگام عوض کردن تب</div></div><button class="sw ${opts.anim ? 'on' : ''}" id="sAnim"></button></div>
+  </div>
+  <div class="panel" style="margin-top:10px;padding:12px 16px">
+    <div style="font-size:15px;font-weight:500">حرکت هنگام زدن روی تب‌ها</div><div class="cap" style="margin:2px 0 10px">فقط کادرها، و فقط وقتی روی تب می‌زنی؛ با کشیدن دست هیچ حرکتی نیست</div>
+    <div class="seg" id="sMotion"><i class="thumb" style="width:calc((100% - 8px) / ${MOTION.length});transform:translateX(${-Math.max(0, MOTION.findIndex(m => m[0] === opts.motion)) * 100}%)"></i>${MOTION.map(([k,l]) => `<button data-mo="${k}" class="${opts.motion === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  </div>
+  <div class="lbl" style="margin-top:18px">متن و صفحه‌ی تایپ</div>
+  <div class="panel" style="padding:2px 16px">
+    ${row('sFont','note','فونت', (FONTS.find(f => f[0] === opts.font) || FONTS[0])[1])}
+    <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">اندازه‌ی متن نوشتن</span><span class="cap" id="fsV" style="font-size:13.5px;color:var(--txt)">${fa(opts.fs)}</span></div>
+      <input type="range" class="range" id="sFs" min="14" max="24" step="0.5" value="${opts.fs}" style="--p:${(opts.fs - 14) * 10}%">
+      <div class="cap" id="fsPrev" style="font-size:var(--wfs);line-height:1.7;color:var(--txt);margin-top:2px">نمونه‌ی متن: سلام، چی تو ذهنته؟</div>
+    </div>
+    <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">ارتفاع کادر نوشتن</span><span class="cap" id="bhV" style="font-size:13.5px;color:var(--txt)">${fa(Math.round(LAY.bh * 100))}٪</span></div>
+      <input type="range" class="range" id="sBh" min="0.6" max="2" step="0.05" value="${LAY.bh}" style="--p:${(LAY.bh - .6) / 1.4 * 100}%">
+    </div>
+    ${row('sLay','maxi','چیدمان و اندازه‌ی بخش‌ها', 'ویرایش')}
   </div>
   <div class="lbl" style="margin-top:18px">حساب و امنیت</div>
   ${accountHTML(row)}
@@ -2411,7 +2517,7 @@ V.set = () => {
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱۴${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۰${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   accountAFTER();
@@ -2439,7 +2545,27 @@ AFTER.set = () => {
   };
   $('#sTest').onclick = async () => { toast('در حال تست…'); try{ toast('✓ Gemini: ' + await aiTest()); }catch(e){ toast(e.message, true); } };
   $('#sAuto').onclick = e => { AI.auto = !AI.auto; saveAI(); flip(e.currentTarget, AI.auto); pcSave({autoAI: AI.auto}); };
-  $('#sAnim').onclick = e => { opts.anim = !opts.anim; LS.set('opts', opts); flip(e.currentTarget, opts.anim); };
+  const mo = $('#sMotion');
+  mo.querySelectorAll('button').forEach((b, i) => b.onclick = () => {
+    mo.querySelector('.thumb').style.transform = `translateX(${-i * 100}%)`;
+    mo.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    opts.motion = +b.dataset.mo; LS.set('opts', opts); applyLook();
+  });
+  $('#sFont').onclick = () => {
+    const ov = sheet(`<div class="tt center" style="margin-bottom:12px">فونت برنامه</div><div class="panel" style="padding:2px 16px;max-height:60vh;overflow:auto">${FONTS.map(f => {
+      const fam = f[2] ? `"Flow-${f[0]}"` : f[0] === 'system' ? '-apple-system' : 'FlowFa';
+      return `<button class="lrow" data-fo="${f[0]}" style="width:100%"><div style="flex:1;text-align:right"><div style="font-size:16px;font-weight:600;font-family:${esc(fam)},FlowFa">${f[1]}</div><div style="font-size:14px;color:var(--muted);font-family:${esc(fam)},FlowFa">سلام، چی تو ذهنته؟ ۱۲۳</div></div>${opts.font === f[0] ? I('check',19) : ''}</button>`; }).join('')}</div>
+      <div class="cap center" style="margin-top:10px;line-height:1.8">فونت‌های غیر پیش‌فرض یک بار از اینترنت دانلود می‌شوند.</div>`);
+    const keep = opts.font;                     // load every font once so the list shows each in its own face
+    if (!document.querySelector('.fprev')) FONTS.filter(f => f[2]).forEach(f => { opts.font = f[0]; applyLook(); const c = document.getElementById('fontcss').textContent; const x = document.createElement('style'); x.className = 'fprev'; x.textContent = c; document.head.appendChild(x); });
+    opts.font = keep; applyLook();
+    ov.querySelectorAll('[data-fo]').forEach(b => b.onclick = () => { opts.font = b.dataset.fo; LS.set('opts', opts); applyLook(); ov.remove(); render(); toast('✓ ' + (FONTS.find(f => f[0] === opts.font) || [])[1]); });
+  };
+  const fs = $('#sFs');
+  fs.oninput = () => { opts.fs = +fs.value; fs.style.setProperty('--p', (opts.fs - 14) * 10 + '%'); $('#fsV').textContent = fa(opts.fs); LS.set('opts', opts); applyLook(); };
+  const bh = $('#sBh');
+  bh.oninput = () => { LAY.bh = +bh.value; bh.style.setProperty('--p', (LAY.bh - .6) / 1.4 * 100 + '%'); $('#bhV').textContent = fa(Math.round(LAY.bh * 100)) + '٪'; saveLay(); };
+  $('#sLay').onclick = () => { editLay = true; stack = []; tab = 'type'; render(); };
   $('#sPrev').onclick = e => { opts.preview = !opts.preview; LS.set('opts', opts); flip(e.currentTarget, opts.preview); };
   $('#sLive').onclick = () => {
     const ov = sheet(`<div class="tt center">اصلاح لحظه‌ای</div><div class="cap center" style="margin:6px 0 12px">وقتی «املا» یا «روان‌سازی» روشن است</div>
