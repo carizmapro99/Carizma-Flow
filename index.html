@@ -20,7 +20,7 @@
   --inner:rgba(8,8,12,.42);--dot:rgba(255,255,255,.075);--sep:rgba(84,84,88,.6);--shadow:0 24px 60px rgba(0,0,0,.42);
   --pri:linear-gradient(180deg,rgba(255,255,255,.96),rgba(222,222,228,.92));--priTxt:#111;
   --amb1:#3a3a3e;--amb2:#2c2c2e;--amb3:#222224;--ambA:.28;
-  --comp:linear-gradient(180deg,rgba(62,62,66,.42),rgba(26,26,28,.5));--full:rgba(20,20,22,.94);--fullS:#141416;--nav:rgba(40,40,44,.45);--navAct:rgba(255,255,255,.13);
+  --comp:linear-gradient(180deg,rgba(62,62,66,.42),rgba(26,26,28,.5));--full:rgba(20,20,22,.94);--fullS:#141416;--nav:rgba(32,32,36,.8);--navAct:rgba(255,255,255,.13);
   --field:rgba(0,0,0,.28);--ov:rgba(0,0,0,.55);--sheet:rgba(30,30,34,.72);--backf:blur(1.4px) brightness(.7);
 }
 :root[data-theme=light]{
@@ -29,7 +29,7 @@
   --inner:rgba(236,236,242,.75);--dot:rgba(0,0,0,.09);--sep:rgba(60,60,67,.16);--shadow:0 18px 44px rgba(40,40,80,.10);
   --pri:linear-gradient(180deg,#2c2c31,#111114);--priTxt:#fff;
   --amb1:#ffffff;--amb2:#d9d9de;--amb3:#e4e4e9;--ambA:.6;
-  --comp:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));--full:rgba(250,250,252,.95);--fullS:#f7f7f9;--nav:rgba(255,255,255,.6);--navAct:rgba(0,0,0,.065);
+  --comp:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));--full:rgba(250,250,252,.95);--fullS:#f7f7f9;--nav:rgba(255,255,255,.86);--navAct:rgba(0,0,0,.065);
   --field:rgba(255,255,255,.7);--ov:rgba(0,0,0,.25);--sheet:rgba(248,248,252,.82);--backf:blur(1.2px) opacity(.55);
 }
 /* iOS can over-report the bottom inset in home-screen mode; the home bar never needs more than 34px */
@@ -95,7 +95,7 @@ ins{color:#1fb85a;text-decoration:none;background:rgba(52,199,89,.16);border-rad
 #app{position:absolute;inset:0;z-index:2}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 6px) 20px calc(var(--sb) + 120px);display:none}
 .view.show{display:block}
-.view.sub{z-index:4;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
+.view.pushed{z-index:4;background:radial-gradient(85% 38% at 50% -4%,var(--bg1) 0%,var(--bg0) 75%)}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px;gap:10px}
 .pill{height:40px;padding:0 15px;font-size:13.5px}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:#FF453A}
@@ -180,8 +180,8 @@ textarea.field{resize:vertical;line-height:1.8}
 .seg button{position:relative;z-index:1;transition:color .3s var(--ease)}
 .seg button.on{color:var(--priTxt)}
 .seg .thumb{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px) / 3);border-radius:11px;background:var(--pri);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .5s var(--spring)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:400;transition:transform .5s var(--spring);max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);opacity:0;visibility:hidden;padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:400;transition:transform .5s var(--spring),opacity .25s,visibility 0s .5s;width:max-content;max-width:90%;text-align:center;background:var(--sheet);color:var(--txt)}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .5s var(--spring),opacity .2s,visibility 0s}
 #toast.err{color:#FF453A}
 .empty{color:var(--muted);text-align:center;padding:40px 20px;line-height:2}
 .note{padding:14px 16px;margin-top:10px;border-radius:26px}
@@ -288,10 +288,10 @@ textarea.field{resize:vertical;line-height:1.8}
 .dstrip .att .as{top:3px;right:3px;width:20px;height:20px}
 .lockv{position:fixed;inset:0;z-index:250;background:radial-gradient(90% 45% at 50% 0%,var(--bg1) 0%,var(--bg0) 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(var(--sb) + 10px);animation:fi .2s}
 .lockv.out{animation:fo .3s forwards}
-.dots{display:flex;gap:16px;justify-content:center;margin:6px 0 4px}
-.dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--muted);transition:background-color .15s,transform .2s var(--spring)}
-.dots i.on{background:var(--txt);border-color:var(--txt);transform:scale(1.12)}
-.dots.shake{animation:shake .38s}
+.pdots{display:flex;gap:16px;justify-content:center;margin:6px 0 4px}
+.pdots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--muted);transition:background-color .15s,transform .2s var(--spring)}
+.pdots i.on{background:var(--txt);border-color:var(--txt);transform:scale(1.12)}
+.pdots.shake{animation:shake .38s}
 @keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
 .pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;direction:ltr}
 .pad button{width:76px;height:76px;border-radius:50%;background:var(--btn);font-size:30px;font-weight:500;color:var(--txt);display:flex;align-items:center;justify-content:center}
@@ -319,6 +319,45 @@ html.sa .nav,html.sa .navs{bottom:auto;top:calc(var(--H) - var(--sb) - 78px)}
 html.sa .fade{bottom:auto;top:calc(var(--H) - 130px)}
 html.sa .ov{bottom:auto;height:var(--H)}
 html.sa .cw.full{bottom:auto;height:calc(var(--H) - env(safe-area-inset-top) - var(--sb) - 16px)}
+
+/* ---------- 1.3 ---------- */
+/* orbs are blocks: center them wherever the text is centered */
+.center>.orb,.empty>.orb,.center>div>.orb{margin-inline:auto}
+.empty .ic{display:inline-block;vertical-align:-2px;margin:0 2px}
+/* empty boxes start from the right, like the Persian hint inside them */
+.cbox textarea:placeholder-shown,#sq:placeholder-shown,#cIn:placeholder-shown,textarea.field:placeholder-shown{direction:rtl;text-align:right}
+/* the composer row always fits, from iPhone SE to Pro Max */
+.crow>.tpill{flex:0 1 auto;min-width:0}
+.tpill.tools{gap:0}
+.tpill .tl{flex:0 1 35px;width:35px;min-width:0;color:var(--sec)}
+.crow>span{min-width:0}
+@media (max-width:345px){.crow{gap:5px}.crow .rb,.crow .send{width:38px;height:38px}}
+.crow .send,.crow [data-act="polish"]{transition:opacity .3s var(--ease),transform .25s var(--ease)}
+.crow.blank .send,.crow.blank [data-act="polish"]{opacity:.42}
+/* the writing box takes the height this phone really has, so the keys stay above the tab bar */
+.cbox textarea{min-height:calc(clamp(80px,var(--H,100dvh) - env(safe-area-inset-top) - var(--sb) - var(--used,508px),380px) * var(--bh,1))}
+.cw.full .cbox textarea{min-height:0}
+@media (max-height:720px){
+  :root{--used:470px}
+  .hello.h1{font-size:28px!important;margin-top:4px!important}
+  .keys{margin-top:12px}.keys .rb{width:48px;height:48px}
+}
+/* section titles, shared by notes and settings */
+.sech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 6px 0;font-size:13px;font-weight:650;color:var(--muted)}
+.sech button{font-size:13px;font-weight:600;color:var(--sec);padding:8px 0 8px 8px}
+/* compact headers: what you came for is on screen without scrolling */
+.hcard{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:28px;width:100%;text-align:right;margin-top:6px}
+.hcard .t{flex:1;min-width:0}
+.dlj [dir=auto]{overflow-wrap:anywhere}
+.fcard .inner img.th{opacity:0;transition:opacity .35s;z-index:2}
+.fcard .inner img.th.ok{opacity:1}
+@media (max-height:900px){.conn .stack{zoom:.74}.conn .h1{font-size:28px}}
+@media (max-height:700px){.conn .stack{zoom:.56}}
+.daylbl .ic{display:inline-block;vertical-align:-2px}
+del+ins,ins+del{margin-inline-start:4px}
+/* scrolled text fades out under the iPhone status bar instead of colliding with the clock */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 10px);background:linear-gradient(var(--bg0) 62%,transparent);z-index:16;pointer-events:none;opacity:0;transition:opacity .25s}
+body.scrolled::before{opacity:1}
 </style>
 </head>
 <body>
@@ -507,21 +546,26 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 const fa = n => Number(n).toLocaleString('fa-IR');
 const dayKey = d => d.toLocaleDateString('en-CA');
+const JFMT = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+function jdate(d, weekday = true, year = true){
+  const p = {}; JFMT.formatToParts(d).forEach(x => p[x.type] = x.value);
+  return [weekday && p.weekday, p.day, p.month, year && p.year].filter(Boolean).join(' ');
+}
 function fmtDate(iso, withTime = true){
   const d = new Date(iso); if (isNaN(d)) return '';
-  const s = d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const s = jdate(d);
   return withTime ? s + '، ' + fmtTime(iso) : s;
 }
 const fmtTime = iso => new Date(iso).toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit'});
 function dayLabel(iso){
   const d = new Date(iso), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
-  if (dayKey(d) === dayKey(t)) return 'امروز، ' + d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long'});
+  if (dayKey(d) === dayKey(t)) return 'امروز، ' + jdate(d, true, false);
   if (dayKey(d) === dayKey(y)) return 'دیروز';
-  return d.toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  return jdate(d);
 }
 function dayShort(iso){
   const d = new Date(iso), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
-  return dayKey(d) === dayKey(t) ? 'امروز' : dayKey(d) === dayKey(y) ? 'دیروز' : d.toLocaleDateString('fa-IR-u-ca-persian', {day:'numeric', month:'long'});
+  return dayKey(d) === dayKey(t) ? 'امروز' : dayKey(d) === dayKey(y) ? 'دیروز' : jdate(d, false, false);
 }
 function fmtSize(b){
   if (b < 1024) return fa(b) + ' بایت';
@@ -714,7 +758,10 @@ function navDrag(nav){                 // finger on the bar: the pill AND the pa
 }
 function push(name, arg){ stack.push({name, arg}); render(); }
 function pop(){ stack.pop(); render(); }
+document.addEventListener('scroll', e => { const v = e.target; if (v.classList && v.classList.contains('view')) document.body.classList.toggle('scrolled', v.scrollTop > 6); }, true);
+
 function render(){
+  document.body.classList.remove('scrolled');
   const cur = stack.length ? stack[stack.length - 1] : {name: tab};
   const key = cur.name + ':' + (cur.arg ?? '') + ':' + stack.length;
   const anim = key === lastKey ? '' : skipAnim ? 'settle' : stack.length > lastDepth ? 'in-fwd' : stack.length < lastDepth ? 'in-back' : 'in-tab';
@@ -726,7 +773,7 @@ function render(){
   const html = (V[cur.name] || V.type)(cur.arg);
   const keep = cur.name === 'type' && $('#t') ? {v: $('#t').value} : null;
   const scroll = !anim && $('#view') ? $('#view').scrollTop : 0;   // a refresh keeps your place
-  $('#app').innerHTML = `<section class="view show ${stack.length ? 'sub' : ''} ${cls}" id="view" style="${delay}">${html}</section>`;
+  $('#app').innerHTML = `<section class="view show ${stack.length ? 'pushed' : ''} ${cls}" id="view" style="${delay}">${html}</section>`;
   if (scroll) $('#view').scrollTop = scroll;
   if (cls === 'in-tab' || cls === 'settle'){
     [...$('#view').children].forEach((el, i) => { el.classList.add('en'); el.style.setProperty('--d', Math.min(i, 10)); });
@@ -767,8 +814,8 @@ const V = {}, AFTER = {};
 
 // ---------- connect
 function showConnect(){ stack = [{name:'connect'}]; render(); }
-V.connect = () => `
-  <div class="top"><span style="width:46px"></span><span class="cap">${SAME ? '' : 'نسخه‌ی گیت‌هاب'}</span><span style="width:46px"></span></div>
+V.connect = () => `<div class="conn">
+  <div class="top">${(K && PC) || LS.get('skip', false) ? `<button class="rb lg" id="cBack" aria-label="برگشت">${I('back',22)}</button>` : '<span style="width:46px"></span>'}<span class="cap">${SAME ? '' : 'نسخه‌ی گیت‌هاب'}</span><span style="width:46px"></span></div>
   <div class="stack">
     ${tileCard('pink','phone','آیفون','تایپ و یادداشت',{w:168,h:220,inner:140,os:78,cls:'back',style:'right:0;top:40px;transform:rotate(-9deg)'})}
     ${tileCard('green','monitor','کامپیوتر','دریافت و پیست',{w:168,h:220,inner:140,os:78,cls:'back',style:'left:0;top:70px;transform:rotate(8deg)'})}
@@ -786,8 +833,9 @@ V.connect = () => `
   </div>
   <button class="cta" id="cGo" style="margin-top:14px">اتصال ${I('chevl',20,'currentColor',2.4)}</button>
   <button class="dark lg" id="cSkip" style="width:100%;margin-top:10px;flex:none">فعلاً بدون اتصال ادامه بده</button>
-  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.<br>بدون کامپیوتر هم یادداشت، دسته‌بندی و اصلاح متن کار می‌کند؛ هر وقت وصل شدی، یادداشت‌ها خودکار به کامپیوتر هم می‌روند.</div>`;
+  <div class="cap center" style="margin-top:14px">آدرس و کد در پنجره‌ی Carizma Flow روی کامپیوتر نوشته شده.<br>بدون کامپیوتر هم یادداشت، دسته‌بندی و اصلاح متن کار می‌کند؛ هر وقت وصل شدی، یادداشت‌ها خودکار به کامپیوتر هم می‌روند.</div></div>`;
 AFTER.connect = () => {
+  if ($('#cBack')) $('#cBack').onclick = () => { stack = []; render(); };
   if ($('#cPC')) $('#cPC').value = pcShort();
   $('#cK').value = K;
   $('#cSkip').onclick = () => { LS.set('skip', true); stack = []; tab = 'type'; render(); toast('حالت آفلاین — هر وقت خواستی از تنظیمات وصل شو'); };
@@ -804,7 +852,7 @@ AFTER.connect = () => {
 };
 function tileCard(p, ic, title, sub, {w = 200, h = 250, inner = 160, os = 92, lock = false, style = '', cls = '', content = null, attr = ''} = {}){
   return `<div class="panel card tile ${cls}" ${attr} style="width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;${style}">
-    <div class="inner" style="height:${inner}px">${lock ? `<div style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:11px;background:var(--btn);display:flex;align-items:center;justify-content:center;z-index:2">${I('lock',15)}</div>` : ''}${content ?? orb(p, os, ic)}</div>
+    <div class="inner" style="height:${inner}px">${lock ? `<div style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:11px;background:var(--btn);display:flex;align-items:center;justify-content:center;z-index:2">${I(lock === true ? 'lock' : lock,15)}</div>` : ''}${content ?? orb(p, os, ic)}</div>
     <div style="margin-top:${Math.max(6,(h-inner-20)/2-20)}px"><div class="nm">${title}</div><div class="cap" style="margin-top:3px">${sub}</div></div></div>`;
 }
 
@@ -819,6 +867,11 @@ function vpnHelp(){
 }
 
 // ---------- type
+const greet = () => { const h = new Date().getHours(); return h >= 5 && h < 11 ? 'صبح بخیر!' : h >= 11 && h < 15 ? 'ظهر بخیر!' : h >= 15 && h < 19 ? 'عصر بخیر!' : 'شب بخیر!'; };
+function markBlank(){
+  const t = $('#t'); if (!t) return;
+  t.closest('.cw').querySelector('.crow').classList.toggle('blank', !t.value.trim() && !draftAtt.length);
+}
 const LAY0 = {order: ['chips', 'box', 'keys'], bh: 1, z: {chips: 1, tools: 1, keys: 1}, up: false, flip: false};
 const LAY = Object.assign(JSON.parse(JSON.stringify(LAY0)), LS.get('lay', {}));
 const saveLay = () => { LS.set('lay', LAY); applyLook(); };
@@ -847,7 +900,7 @@ V.type = () => {
   const order = LAY.order.filter(k => B[k]).concat(Object.keys(B).filter(k => !LAY.order.includes(k)));
   return (editLay ? `<div class="ledit">${I('maxi',18)}<div style="flex:1"><div style="font-weight:650;font-size:15px">چیدمان صفحه‌ی تایپ</div><div class="cap" style="line-height:1.6">↑↓ جابه‌جایی، − + اندازه‌ی کل بخش</div></div><button class="small lg" id="lReset" style="background:var(--btn)">بازنشانی</button><button class="small" id="lDone" style="background:var(--pri);color:var(--priTxt)">تمام</button></div>`
     : `<div class="top"><button class="rb lg" id="pcClip" aria-label="کلیپ‌بورد کامپیوتر">${I('clip',20)}</button>${pill()}<button class="rb lg" id="thBtn" aria-label="تم">${I(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun',21)}</button></div>
-  <div class="h1" style="margin-top:14px;font-size:36px">سلام!<br><span class="lt">چی تو ذهنته؟</span></div>`)
+  <div class="h1 hello" style="margin-top:14px;font-size:36px">${greet()}<br><span class="lt">چی تو ذهنته؟</span></div>`)
   + order.map(k => B[k]).join('');
 };
 function bindLayEdit(){
@@ -991,6 +1044,7 @@ async function pcClipboard(){
 let cleared = '', clearT;
 const cnt = (state) => {
   const ta = $('#t'); if (!ta) return;
+  markBlank();
   const html = state === 'busy' ? '<span class="spin" style="width:12px;height:12px"></span>' : state === 'done' ? '✓' : ta.value ? fa([...ta.value].length) : '';
   document.querySelectorAll('.cntp').forEach(c => { c.classList.toggle('ok', state === 'done'); c.innerHTML = html; c.title = 'تعداد کاراکتر'; });
   if (state === 'done') setTimeout(() => { const x = document.querySelector('.cntp'); if (x && x.classList.contains('ok')) cnt(); }, 1500);
@@ -1113,7 +1167,7 @@ function review(original, fixed, error){
     const d = error ? null : diffHTML(original, fixed);
     const ov = document.createElement('div');
     ov.className = 'ov'; ov.style.alignItems = 'stretch'; animOut(ov);
-    ov.innerHTML = `<div class="sheet" style="max-height:none;height:100%;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 6px)">
+    ov.innerHTML = `<div class="sheet" style="max-height:none;height:100%;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 6px);background:var(--fullS)">
       <div class="grab"></div>
       <div class="top"><button class="rb lg" id="rNo">${I('x',20)}</button><span class="tt">اصلاح هوشمند</span><button class="rb lg" id="rOk2">${I('check',20)}</button></div>
       <div style="position:relative;margin-top:14px;min-height:360px">
@@ -1370,10 +1424,11 @@ V.notes = () => {
   <div class="dots" id="dots">${cc.length > 1 && cc.length <= 14 ? cc.map(() => '<i></i>').join('') : ''}</div>
   <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px"><span class="badge"><b>${fa(notes.length)}</b>یادداشت</span>
     <button class="rb lg" id="nList" style="width:38px;height:38px" aria-label="همه‌ی دسته‌ها">${I('list',17)}</button></div>
-  <div class="h1 center" style="font-size:28px;margin-top:30px">همه‌ی ایده‌هایت،<br><span class="lt">مرتب و آماده.</span></div>
   ${unsynced() ? `<div class="cap center" style="margin-top:12px">${fa(unsynced())} تغییر هنوز به کامپیوتر نرسیده؛ با وصل شدن خودکار همگام می‌شود.</div>` : ''}
+  <div class="sech"><span>آخرین یادداشت‌ها</span></div>
+  ${notes.slice().sort((a, b) => b.created > a.created ? 1 : -1).slice(0, 4).map((n, i) => noteCard(n, i)).join('')}
   ` : `<div class="empty" style="margin-top:60px">${orb('violet',90,'sparkles')}<div style="margin-top:24px" class="h2">هنوز یادداشتی نداری</div>
-     <div style="margin-top:6px">در صفحه‌ی تایپ دکمه‌ی ذخیره ${I('bookmark',14)} را بزن، یا «ذخیره هم بشه» را روشن کن.</div></div>`}`;
+     <div style="margin-top:6px">در صفحه‌ی تایپ دکمه‌ی ذخیره <span class="ic">${I('bookmark',15)}</span> را بزن، یا گزینه‌ی «ذخیره» را روشن کن.</div></div>`}`;
 };
 let carPos = 0;                        // index of the card in the middle
 function layoutCar(car, pos){           // the cards sit on a ring: there is always a card on both sides
@@ -1445,6 +1500,7 @@ function carousel(){
 }
 AFTER.notes = () => {
   carousel();
+  bindNotes();
   $('#nSearch').onclick = () => push('search');
   $('#nRefresh').onclick = () => { refreshNotes(); toast('تازه شد'); };
   if ($('#nList')) $('#nList').onclick = () => push('catlist');
@@ -1473,7 +1529,7 @@ function noteCard(n, i = 0){
 function grouped(list){
   list = list.slice().sort((a, b) => (b.pinned - a.pinned) || (b.created > a.created ? 1 : -1));
   let out = '', last = '';
-  list.forEach((n, i) => { const l = n.pinned ? '📌 سنجاق‌شده' : dayLabel(n.created); if (l !== last){ out += `<div class="daylbl">${l}</div>`; last = l; } out += noteCard(n, i); });
+  list.forEach((n, i) => { const l = n.pinned ? `<span class="ic">${I('pin',13)}</span> سنجاق‌شده` : dayLabel(n.created); if (l !== last){ out += `<div class="daylbl">${l}</div>`; last = l; } out += noteCard(n, i); });
   return out;
 }
 function bindNotes(){ document.querySelectorAll('[data-note]').forEach(el => el.onclick = () => push('note', el.dataset.note)); }
@@ -1531,13 +1587,12 @@ async function toggleTr(n){
 V.note = id => {
   const n = notes.find(x => x.id === id);
   if (!n) return `<div class="top"><button class="rb lg" id="back">${I('back',22)}</button></div><div class="empty">یادداشت پیدا نشد.</div>`;
-  const [p, ic] = catStyle(catOf(n));
   return `
   <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">یادداشت</span><button class="rb lg" id="nMore">${I('dots',22)}</button></div>
-  <div style="display:flex;justify-content:center;margin-top:4px;height:214px;position:relative">${tileCard(p, ic, esc(catOf(n)), fmtDate(n.created),{w:180,h:214,inner:132,os:76,lock:n.pinned,style:'left:50%;transform:translateX(-50%)'})}</div>
-  <div class="center" style="margin-top:16px">${n.pinned ? `<span class="badge"><b>${I('pin',12,'currentColor',2.2)} سنجاق</b></span>` : ''}
+  <div class="panel hcard">${catOrb(catOf(n), 48)}<div class="t"><div class="tt">${esc(catOf(n))}</div><div class="cap">${fmtDate(n.created)}</div></div>${n.pinned ? `<span class="badge"><b>${I('pin',12,'currentColor',2.2)} سنجاق</b></span>` : ''}</div>
+  <div style="margin:0 6px">
     ${n.ai === 'pending' ? '<span class="cap"><span class="spin" style="width:11px;height:11px"></span> در حال دسته‌بندی…</span>' : n.ai === 'error' ? `<span class="cap" style="color:#FF9F0A">⚠ ${esc(n.aiError || 'دسته‌بندی نشد')}</span>` : ''}</div>
-  <div class="h1 center" style="font-size:27px;margin-top:6px" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
+  <div class="h1" style="font-size:25px;margin:14px 6px 0" dir="auto">${splitTitle(n.title || 'بدون عنوان')}</div>
   <div class="panel" style="margin-top:14px;padding:14px 16px">
     ${n.summary ? `<div style="font-size:13.5px;line-height:1.85;color:var(--sec)" dir="auto">${esc(n.summary)}</div><div style="height:.5px;background:var(--sep);margin:10px 0"></div>` : ''}
     ${shown(n) !== n.text ? '<span class="badge" style="margin-bottom:6px"><b>' + I('translate',12,'currentColor',2) + (trOf(n).to === 'fa' ? ' ترجمه‌ی فارسی' : ' ترجمه‌ی انگلیسی') + '</b></span>' : ''}
@@ -1691,6 +1746,7 @@ function bindAtts(root, n){
 }
 function bindDraftAtt(){
   const st = $('#dstrip'); if (!st) return;
+  markBlank();
   st.style.display = draftAtt.length ? '' : 'none';
   fillThumbs(st);
   st.querySelectorAll('[data-rm]').forEach(el => el.onclick = e => {
@@ -2154,7 +2210,7 @@ let locked = false, hiddenAt = 0, quietUntil = 0;
 const quiet = () => { quietUntil = Date.now() + 120000; };   // pickers and share sheets hide the page: don't lock for those
 async function sha(s){ return b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))); }
 function padHTML(len, bio){
-  return `<div class="dots" id="pDots">${'<i></i>'.repeat(len)}</div>
+  return `<div class="pdots" id="pDots">${'<i></i>'.repeat(len)}</div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d => `<button data-d="${d}">${fa(d)}</button>`).join('')}<button class="fn" id="pBio">${bio ? I('face', 30) : ''}</button><button data-d="0">۰</button><button class="fn" id="pDel">${I('bksp', 26)}</button></div>`;
 }
 function bindPad(root, len, onFull){
@@ -2420,7 +2476,7 @@ function dlJobsHTML(){
       <div style="display:flex;gap:10px;align-items:flex-start">
         <div style="flex:1;min-width:0">
           <div dir="auto" style="font-size:14.5px;font-weight:650;line-height:1.6;color:var(--txt);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(j.title || j.url)}</div>
-          <div class="cap" style="margin-top:1px">${[siteName(j), j.uploader && '@' + j.uploader.replace(/^@/, ''), j.state === 'done' && j.size ? fmtSize(j.size) : '', (j.files || []).length > 1 ? fa(j.files.length) + ' فایل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+          <div class="cap" style="margin-top:1px">${[siteName(j), j.uploader && '\u2066@' + j.uploader.replace(/^@/, '') + '\u2069', j.state === 'done' && j.size ? fmtSize(j.size) : '', (j.files || []).length > 1 ? fa(j.files.length) + ' فایل' : ''].filter(Boolean).map(esc).join(' · ')}</div>
         </div>
         <button class="xbtn" data-dx="${esc(j.id)}" style="position:static;flex-shrink:0;background:var(--btn);color:var(--txt)" aria-label="${act ? 'لغو' : 'برداشتن'}">${I('x',14,'currentColor',2.4)}</button>
       </div>
@@ -2565,17 +2621,21 @@ V.outbox = () => `
   <div class="top"><button class="rb lg" id="back">${I('back',22)}</button><span class="tt">از کامپیوتر</span><button class="rb lg" id="oRef">${I('refresh',20)}</button></div>
   <div class="panel" style="margin-top:10px;padding:14px 16px;display:flex;gap:12px;align-items:center">
     ${orb('mono',44,'clip','14px')}
-    <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:650">کلیپ‌بورد کامپیوتر</div><div class="cap" dir="auto" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${clipText === null ? 'برای دیدن متن کپی‌شده روی کامپیوتر بزن' : esc(clipText.slice(0, 80)) || 'خالی'}</div></div>
+    <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:650">کلیپ‌بورد کامپیوتر</div><div class="cap" dir="auto" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${clipText === null ? 'برای دیدن متن کپی‌شده روی کامپیوتر بزن' : esc(clipText.slice(0, 80)) || 'خالی'}</div></div>
     <button class="chip on lg" id="oClip" style="height:38px">${I('copy',15)} ${clipText ? 'کپی' : 'دریافت'}</button>
   </div>
   ${online ? (outbox.length ? `<div class="grid2" style="margin-top:14px">${outbox.map((f, i) => { const [ic, p] = fileKind(f.name); const isImg = ic === 'image' && !/\.(heic|heif|tif|tiff)$/i.test(f.name);
-    return `<div class="panel fcard" data-i="${i}" style="--i:${Math.min(i, 12)}"><div class="inner">${isImg ? `<img class="th" loading="lazy" src="${PC}/api/outbox/${encodeURIComponent(f.name)}?k=${encodeURIComponent(K)}" alt="">` : orb(p, 66, ic)}<button class="xbtn" data-del="${i}">${I('x',14,'#fff',2.4)}</button></div>
+    return `<div class="panel fcard" data-i="${i}" style="--i:${Math.min(i, 12)}"><div class="inner">${orb(p, 66, ic)}${isImg ? `<img class="th" src="${PC}/api/outbox/${encodeURIComponent(f.name)}?k=${encodeURIComponent(K)}" alt="">` : ''}<button class="xbtn" data-del="${i}">${I('x',14,'#fff',2.4)}</button></div>
       <div style="padding:8px 6px 4px"><div class="ltr" style="font-size:12.5px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div><div class="cap" style="font-size:11px">${fmtSize(f.size)}</div>
       <div data-act="${i}">${got[f.name] ? `<button class="small" style="background:var(--pri);color:var(--priTxt)">${I('download',14)} ذخیره</button>` : `<button class="small lg" style="background:var(--btn)">دریافت</button>`}</div></div></div>`; }).join('')}</div>`
     : '<div class="empty">پوشه‌ی «به گوشی» روی کامپیوتر خالی است.<br>فایل را آنجا بگذار و تازه‌سازی را بزن.</div>')
     : '<div class="empty">کامپیوتر در دسترس نیست.</div>'}`;
 AFTER.outbox = () => {
   $('#back').onclick = pop;
+  document.querySelectorAll('.fcard img.th').forEach(img => {
+    const ok = () => { img.classList.add('ok'); img.previousElementSibling.style.visibility = 'hidden'; };
+    img.onload = ok; img.onerror = () => img.remove(); if (img.complete && img.naturalWidth) ok();
+  });
   $('#oRef').onclick = () => { loadOutbox(); toast('تازه شد'); };
   $('#oClip').onclick = async () => {
     if (clipText){ try{ await navigator.clipboard.writeText(clipText); toast('✓ کپی شد'); }catch(e){ toast('کپی نشد', true); } return; }
@@ -2637,9 +2697,9 @@ V.set = () => {
   const th = Math.max(0, THEMES.findIndex(t => t[0] === opts.theme));
   return `
   <div class="top"><span style="width:46px"></span><span class="tt">تنظیمات</span><span style="width:46px"></span></div>
-  <div style="position:relative;height:206px;margin-top:2px">${tileCard('violet','eyes','<span class="ltr">Gemini</span>', AI.key ? 'آماده، <span class="ltr">' + esc(model) + '</span>' : viaPC ? 'از طریق کامپیوتر' : 'کلید وارد نشده',{w:176,h:206,inner:128,os:76,style:'left:50%;transform:translateX(-50%)'})}</div>
-  <div class="center" style="margin-top:14px"><span class="badge"><b>AI</b>دستیار هوشمند</span></div>
-  <div class="panel" style="margin-top:14px;padding:2px 16px">
+  <div class="panel hcard">${orb('violet', 52, 'eyes')}<div class="t"><div class="tt ltr" style="display:block;text-align:right">Gemini</div><div class="cap">${AI.key ? 'آماده، <span class="ltr">' + esc(model) + '</span>' : viaPC ? 'از طریق کامپیوتر' : 'کلید وارد نشده'}</div></div><span class="badge"><b>AI</b>دستیار</span></div>
+  <div class="sech">هوش مصنوعی</div>
+  <div class="panel" style="margin-top:8px;padding:2px 16px">
     ${row('sKey','key','کلید API', AI.key ? '<span class="ltr">…' + esc(AI.key.slice(-4)) + '</span>' : viaPC ? 'فقط روی کامپیوتر' : 'وارد نشده')}
     ${row('sModel','sparkles','مدل', '<span class="ltr">' + esc(model) + '</span>')}
     ${row('sTest','wifi','تست اتصال Gemini', '')}
@@ -2656,16 +2716,17 @@ V.set = () => {
     <input type="range" class="range" id="sLevel" min="1" max="5" step="1" value="${opts.level}" style="--p:${(opts.level - 1) * 25}%">
     <div style="display:flex;justify-content:space-between" class="cap"><span>نزدیک به متن خودم</span><span>بیشترین روانی</span></div>
   </div>
-  <div class="panel" style="margin-top:10px;padding:12px 16px">
-    <div style="font-size:15px;font-weight:500;margin-bottom:10px">ظاهر</div>
+  <div class="sech">ظاهر و حرکت</div>
+  <div class="panel" style="margin-top:8px;padding:12px 16px">
+    <div style="font-size:15px;font-weight:500;margin-bottom:10px">تم</div>
     <div class="seg" id="sTheme"><i class="thumb" style="transform:translateX(${-th * 100}%)"></i>${THEMES.map(([k,l]) => `<button data-th="${k}" class="${opts.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   </div>
   <div class="panel" style="margin-top:10px;padding:12px 16px">
     <div style="font-size:15px;font-weight:500">حرکت هنگام زدن روی تب‌ها</div><div class="cap" style="margin:2px 0 10px">فقط کادرها، و فقط وقتی روی تب می‌زنی؛ با کشیدن دست هیچ حرکتی نیست</div>
     <div class="seg" id="sMotion"><i class="thumb" style="width:calc((100% - 8px) / ${MOTION.length});transform:translateX(${-Math.max(0, MOTION.findIndex(m => m[0] === opts.motion)) * 100}%)"></i>${MOTION.map(([k,l]) => `<button data-mo="${k}" class="${opts.motion === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   </div>
-  <div class="lbl" style="margin-top:18px">متن و صفحه‌ی تایپ</div>
-  <div class="panel" style="padding:2px 16px">
+  <div class="sech">متن و صفحه‌ی تایپ</div>
+  <div class="panel" style="margin-top:8px;padding:2px 16px">
     ${row('sFont','note','فونت', (FONTS.find(f => f[0] === opts.font) || FONTS[0])[1])}
     <div style="padding:12px 0 6px;border-top:.5px solid var(--sep)">
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:500">اندازه‌ی متن نوشتن (معمولی)</span><span class="cap" id="fsV" style="font-size:13.5px;color:var(--txt)">${fa(opts.fs)}</span></div>
@@ -2683,14 +2744,15 @@ V.set = () => {
     </div>
     ${row('sLay','maxi','چیدمان و اندازه‌ی بخش‌ها', 'ویرایش')}
   </div>
-  <div class="lbl" style="margin-top:18px">حساب و امنیت</div>
+  <div class="sech" style="margin-bottom:-2px">حساب و امنیت</div>
   ${accountHTML(row)}
-  <div class="panel" style="margin-top:10px;padding:2px 16px">
+  <div class="sech">کامپیوتر</div>
+  <div class="panel" style="margin-top:8px;padding:2px 16px">
     ${row('sPC','monitor','کامپیوتر', '<span class="ltr">' + esc(online ? pcName : pcShort() || 'وصل نشده') + '</span>')}
     ${row('sProxy','globe','پروکسی کامپیوتر', online && s ? (s.proxy && s.proxy !== 'auto' ? '<span class="ltr">' + esc(s.proxy) + '</span>' : 'خودکار') : '—')}
     ${row('sExport','download','خروجی همه‌ی یادداشت‌ها', '')}
   </div>
-  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۲${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
+  <div class="cap center" style="margin-top:16px">Carizma Flow، نسخه‌ی ۱.۳${K ? '، کد دسترسی ' + esc(K) : ''}</div>`;
 };
 AFTER.set = () => {
   accountAFTER();
